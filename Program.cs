@@ -1,7 +1,13 @@
-using exam_system.Persistence.Context;
+using exam_system.Common.ImplementationServices;
+using exam_system.Common.ImplementsHelperMethods;
+using exam_system.Common.Interfaces.SendOTPInterfaces;
+using exam_system.Common.Settings;
+using exam_system.Domain.Entities.Identity;
 using exam_system.Persistence;
+using exam_system.Persistence.Context;
 using FluentValidation;
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
@@ -24,6 +30,18 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
+
+builder.Services.AddIdentityCore<ApplicationUser>()
+                .AddRoles<IdentityRole<Guid>>()
+                .AddEntityFrameworkStores<AppDbContext>()
+                .AddDefaultTokenProviders();
+
+// Bind EmailSettings with application configuration
+builder.Services.Configure<EmailSetting>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IOtpService, OtpService>();
+builder.Services.AddDataProtection();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
