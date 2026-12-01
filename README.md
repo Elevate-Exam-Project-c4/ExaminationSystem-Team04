@@ -106,3 +106,26 @@ This index is for navigation only; it does not replace the requirements.
   Navigation, Review and Submit responsibilities.
 - The periodic recovery mechanism is optional as stated in V4.4.
 - Keep your own Git history; the supplied source history has been removed.
+
+## Diploma management (EXAM-13)
+
+Admin endpoints (temporarily open for testing):
+
+- `GET /api/admin/diplomas` and `GET /api/admin/diplomas/{id}`
+- `POST /api/admin/diplomas` with `{ "title": "Backend", "description": "Optional" }`
+- `PUT /api/admin/diplomas/{id}` with the same body
+- `DELETE /api/admin/diplomas/{id}` (204, 404, or 409 for active enrollments)
+
+Catalog endpoints: `GET /api/diplomas`, `GET /api/diplomas/{id}`,
+`GET /api/diplomas/{id}/quizzes`. Only non-deleted diplomas containing at least
+one non-deleted published quiz and their published quizzes are visible here.
+Enrollment is treated as active when `IsDeleted` is false, because the current
+model has no other enrollment status. Deletion preserves attempts and quizzes.
+Enrollment creation must also verify that the diploma is not deleted within a
+transaction, to avoid a concurrent enrollment after deletion.
+
+The diploma endpoints are temporarily open for testing. Configure authentication
+and restore authorization, including the `Admin` role on admin endpoints, before
+deployment. Quiz publishing and
+historical attempt endpoints belong to their respective stories and are not yet
+implemented here.
