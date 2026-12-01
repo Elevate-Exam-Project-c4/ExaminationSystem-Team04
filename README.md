@@ -109,7 +109,7 @@ This index is for navigation only; it does not replace the requirements.
 
 ## Diploma management (EXAM-13)
 
-Admin endpoints (temporarily open for testing):
+Admin endpoints (require the `Admin` role):
 
 - `GET /api/admin/diplomas` and `GET /api/admin/diplomas/{id}`
 - `POST /api/admin/diplomas` with `{ "title": "Backend", "description": "Optional" }`
@@ -124,8 +124,8 @@ model has no other enrollment status. Deletion preserves attempts and quizzes.
 Enrollment creation must also verify that the diploma is not deleted within a
 transaction, to avoid a concurrent enrollment after deletion.
 
-The diploma endpoints are temporarily open for testing. Configure authentication
-and restore authorization, including the `Admin` role on admin endpoints, before
-deployment. Quiz publishing and
+The temporary `Unconfigured` authentication scheme rejects all requests to protected
+endpoints. Replace it with the real authentication scheme and provide the `Admin`
+role before using the endpoints. Quiz publishing and
 historical attempt endpoints belong to their respective stories and are not yet
 implemented here.

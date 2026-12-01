@@ -8,7 +8,7 @@ using exam_system.Persistence.Context;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 namespace exam_system.Features.Diplomas;
-public sealed class BrowseDiplomasHandler : IRequestHandler<BrowseDiplomasQuery, List<DiplomaViewModel>>
+public sealed class BrowseDiplomasHandler : IRequestHandler<BrowseDiplomasQuery, List<DiplomaDto>>
 {
     private readonly AppDbContext _db;
     public BrowseDiplomasHandler(AppDbContext db)
@@ -20,9 +20,9 @@ public sealed class BrowseDiplomasHandler : IRequestHandler<BrowseDiplomasQuery,
         return _db.Diplomas.AsNoTracking().Where(d => !d.IsDeleted &&
             _db.Quizzes.Any(q => q.DiplomaId == d.Id && !q.IsDeleted && q.Status == QuizStatus.published));
     }
-    public async Task<List<DiplomaViewModel>> Handle(BrowseDiplomasQuery request, CancellationToken ct)
+    public async Task<List<DiplomaDto>> Handle(BrowseDiplomasQuery request, CancellationToken ct)
     {
         return await VisibleDiplomas().OrderBy(d => d.Title)
-            .Select(d => new DiplomaViewModel { Id = d.Id, Title = d.Title, Description = d.Description }).ToListAsync(ct);
+            .Select(d => new DiplomaDto { Id = d.Id, Title = d.Title, Description = d.Description }).ToListAsync(ct);
     }
 }

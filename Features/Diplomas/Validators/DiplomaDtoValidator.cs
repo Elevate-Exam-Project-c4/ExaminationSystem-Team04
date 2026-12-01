@@ -1,7 +1,7 @@
 using exam_system.Features.Diplomas.DTOs;
 using FluentValidation;
 namespace exam_system.Features.Diplomas.Validators;
-public sealed class DiplomaDtoValidator : AbstractValidator<DiplomaDto>
+public sealed class DiplomaDtoValidator : AbstractValidator<DiplomaRequestDto>
 {
     public DiplomaDtoValidator()
     {

@@ -5,4 +5,4 @@ using exam_system.Persistence.Context;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 namespace exam_system.Features.Diplomas;
-public sealed record GetDiplomaQuery(Guid Id) : IRequest<DiplomaViewModel?>;
+public sealed record GetDiplomaQuery(Guid Id) : IRequest<DiplomaDto?>;
