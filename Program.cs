@@ -16,11 +16,15 @@ builder.Configuration.AddJsonFile(
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+
 // Add MediatR and FluentValidation services
 builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddPersistenceServices();
+
+
 // Add your other services and configurations here
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
