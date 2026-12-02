@@ -1,21 +1,21 @@
 using exam_system.Features.Diplomas.DTOs;
-using exam_system.Features.Diplomas.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed class GetDiplomaDetailOrchestrator
+public sealed record GetDiplomaDetailOrchestrator(Guid Id) : IRequest<RequestResponse<DiplomaDto>>;
+
+public sealed class GetDiplomaDetailOrchestratorHandler : IRequestHandler<GetDiplomaDetailOrchestrator, RequestResponse<DiplomaDto>>
 {
     private readonly IMediator _mediator;
-
-    public GetDiplomaDetailOrchestrator(IMediator mediator)
+    public GetDiplomaDetailOrchestratorHandler(IMediator mediator)
     {
         _mediator = mediator;
     }
 
-    public async Task<DiplomaDto?> Execute(Guid id, CancellationToken ct)
+    public Task<RequestResponse<DiplomaDto>> Handle(GetDiplomaDetailOrchestrator request, CancellationToken ct)
     {
-        return await _mediator.Send(new GetDiplomaQuery(id), ct);
+        return _mediator.Send(new GetDiplomaQuery(request.Id), ct);
     }
 }

@@ -1,23 +1,21 @@
-using System.Data;
-using exam_system.Common.Enums;
-using exam_system.Domain.Entities.Diplomas;
 using exam_system.Features.Diplomas.DTOs;
-using exam_system.Features.Diplomas.ViewModels;
 using exam_system.Features.Shared;
-using exam_system.Persistence.Context;
+using exam_system.Persistence.DataAccess;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
+
 namespace exam_system.Features.Diplomas;
-public sealed class AdminBrowseDiplomasHandler : IRequestHandler<AdminBrowseDiplomasQuery, List<DiplomaDto>>
+
+public sealed class AdminBrowseDiplomasHandler : IRequestHandler<AdminBrowseDiplomasQuery, RequestResponse<List<DiplomaDto>>>
 {
-    private readonly AppDbContext _db;
-    public AdminBrowseDiplomasHandler(AppDbContext db)
+    private readonly IDiplomaRepository _repository;
+    public AdminBrowseDiplomasHandler(IDiplomaRepository repository)
     {
-        _db = db;
+        _repository = repository;
     }
-    public async Task<List<DiplomaDto>> Handle(AdminBrowseDiplomasQuery request, CancellationToken ct)
+
+    public async Task<RequestResponse<List<DiplomaDto>>> Handle(AdminBrowseDiplomasQuery request, CancellationToken ct)
     {
-        return await _db.Diplomas.AsNoTracking().Where(d => !d.IsDeleted).OrderBy(d => d.Title)
-            .Select(d => new DiplomaDto { Id = d.Id, Title = d.Title, Description = d.Description }).ToListAsync(ct);
+        var data = await _repository.BrowseAsync(false, ct);
+        return RequestResponse<List<DiplomaDto>>.Succeed(data);
     }
 }

@@ -1,4 +1,7 @@
 using exam_system.Persistence.Context;
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace exam_system.Persistence.DataAccess;
 
@@ -12,5 +15,17 @@ public class UnitOfWork : IUnitOfWork
     }
 
     public Task<int> SaveChangesAsync()
-        => _context.SaveChangesAsync();
+    {
+        return _context.SaveChangesAsync();
+    }
+
+    public Task<int> SaveChangesAsync(CancellationToken ct)
+    {
+        return _context.SaveChangesAsync(ct);
+    }
+
+    public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken ct)
+    {
+        return _context.Database.BeginTransactionAsync(isolationLevel, ct);
+    }
 }

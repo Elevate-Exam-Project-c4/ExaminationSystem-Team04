@@ -1,8 +1,9 @@
 using exam_system.Features.Diplomas.DTOs;
 using exam_system.Features.Diplomas.ViewModels;
-using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Diplomas;
 
@@ -11,27 +12,18 @@ namespace exam_system.Features.Diplomas;
 [Authorize(Roles = "Admin")]
 public sealed class AdminUpdateDiplomaController : ControllerBase
 {
-    private readonly AdminUpdateDiplomaOrchestrator _orchestrator;
-    private readonly IValidator<DiplomaRequestDto> _validator;
-
-    public AdminUpdateDiplomaController(AdminUpdateDiplomaOrchestrator orchestrator, IValidator<DiplomaRequestDto> validator)
+    private readonly IMediator _mediator;
+    public AdminUpdateDiplomaController(IMediator mediator)
     {
-        _orchestrator = orchestrator;
-        _validator = validator;
+        _mediator = mediator;
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<DiplomaViewModel>> Execute(Guid id, [FromBody] DiplomaRequestDto dto, CancellationToken ct)
+    public async Task<IActionResult> Execute(Guid id, [FromBody] DiplomaRequestViewModel viewModel, CancellationToken ct)
     {
-        var validation = await _validator.ValidateAsync(dto, ct);
-        if (!validation.IsValid)
-        {
-            foreach (var error in validation.Errors)
-                ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
-            return ValidationProblem(ModelState);
-        }
-        var result = await _orchestrator.Execute(id, dto, ct);
-        if (result.StatusCode == 404) return NotFound();
-        return Ok(DiplomaViewModelMapper.ToViewModel(result.Data!));
+        var result = await _mediator.Send(new AdminUpdateDiplomaOrchestrator(id, DiplomaViewModelMapper.ToDto(viewModel)), ct);
+        if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
+        var view = RequestResponse<DiplomaViewModel>.Succeed(DiplomaViewModelMapper.ToViewModel(result.Data!));
+        return Ok(DiplomaResponses.Endpoint(view));
     }
 }

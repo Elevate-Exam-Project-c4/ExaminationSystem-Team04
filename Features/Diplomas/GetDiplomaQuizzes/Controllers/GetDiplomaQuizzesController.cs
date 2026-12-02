@@ -1,28 +1,29 @@
 using exam_system.Features.Diplomas.DTOs;
 using exam_system.Features.Diplomas.ViewModels;
-using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Diplomas;
 
 [ApiController]
 [Route("api/diplomas")]
-[Authorize]
+//[Authorize]
 public sealed class GetDiplomaQuizzesController : ControllerBase
 {
-    private readonly GetDiplomaQuizzesOrchestrator _orchestrator;
-
-    public GetDiplomaQuizzesController(GetDiplomaQuizzesOrchestrator orchestrator)
+    private readonly IMediator _mediator;
+    public GetDiplomaQuizzesController(IMediator mediator)
     {
-        _orchestrator = orchestrator;
+        _mediator = mediator;
     }
 
     [HttpGet("{id:guid}/quizzes")]
-    public async Task<ActionResult<List<StudentQuizViewModel>>> Execute(Guid id, CancellationToken ct)
+    public async Task<IActionResult> Execute(Guid id, CancellationToken ct)
     {
-        var result = await _orchestrator.Execute(id, ct);
-        if (result is null) return NotFound();
-        return Ok(result.Select(DiplomaViewModelMapper.ToViewModel).ToList());
+        var result = await _mediator.Send(new GetDiplomaQuizzesOrchestrator(id), ct);
+        if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
+        var view = RequestResponse<List<StudentQuizViewModel>>.Succeed(result.Data!.Select(DiplomaViewModelMapper.ToViewModel).ToList());
+        return Ok(DiplomaResponses.Endpoint(view));
     }
 }

@@ -1,31 +1,33 @@
 using System.Data;
-using exam_system.Common.Enums;
-using exam_system.Domain.Entities.Diplomas;
-using exam_system.Features.Diplomas.DTOs;
-using exam_system.Features.Diplomas.ViewModels;
 using exam_system.Features.Shared;
-using exam_system.Persistence.Context;
+using exam_system.Persistence.DataAccess;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+
 namespace exam_system.Features.Diplomas;
-public sealed class AdminDeleteDiplomaHandler : IRequestHandler<DeleteDiplomaCommand, EndpointResponse>
+
+public sealed class AdminDeleteDiplomaHandler : IRequestHandler<DeleteDiplomaCommand, RequestResponse<bool>>
 {
-    private readonly AppDbContext _db;
-    public AdminDeleteDiplomaHandler(AppDbContext db)
+    private readonly IDiplomaRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
+    public AdminDeleteDiplomaHandler(IDiplomaRepository repository, IUnitOfWork unitOfWork)
     {
-        _db = db;
+        _repository = repository;
+        _unitOfWork = unitOfWork;
     }
-    public async Task<EndpointResponse> Handle(DeleteDiplomaCommand request, CancellationToken ct)
+
+    public async Task<RequestResponse<bool>> Handle(DeleteDiplomaCommand request, CancellationToken ct)
     {
-        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-        var diploma = await _db.Diplomas.SingleOrDefaultAsync(d => d.Id == request.Id && !d.IsDeleted, ct);
-        if (diploma is null) return EndpointResponse.Fail(404);
-        if (await _db.Enrollments.AnyAsync(e => e.DiplomaId == request.Id && !e.IsDeleted, ct))
-            return EndpointResponse.Fail(409, "The diploma has active enrollments.");
+        if (request.Id == Guid.Empty) return RequestResponse<bool>.Failure(ErrorCode.DiplomaNotFound);
+        await using var transaction = await _unitOfWork.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var diploma = await _repository.GetActiveForUpdateAsync(request.Id, ct);
+        if (diploma is null) return RequestResponse<bool>.Failure(ErrorCode.DiplomaNotFound);
+        if (await _repository.HasActiveEnrollmentsAsync(request.Id, ct))
+            return RequestResponse<bool>.Failure(ErrorCode.DiplomaHasActiveEnrollments);
         diploma.IsDeleted = true;
         diploma.DeletedAt = diploma.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return EndpointResponse.OK(204);
+        return RequestResponse<bool>.Succeed(true);
     }
 }

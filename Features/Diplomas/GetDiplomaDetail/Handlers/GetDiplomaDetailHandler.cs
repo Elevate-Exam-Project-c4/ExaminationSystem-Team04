@@ -1,28 +1,22 @@
-using System.Data;
-using exam_system.Common.Enums;
-using exam_system.Domain.Entities.Diplomas;
 using exam_system.Features.Diplomas.DTOs;
-using exam_system.Features.Diplomas.ViewModels;
 using exam_system.Features.Shared;
-using exam_system.Persistence.Context;
+using exam_system.Persistence.DataAccess;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
+
 namespace exam_system.Features.Diplomas;
-public sealed class GetDiplomaDetailHandler : IRequestHandler<GetDiplomaQuery, DiplomaDto?>
+
+public sealed class GetDiplomaDetailHandler : IRequestHandler<GetDiplomaQuery, RequestResponse<DiplomaDto>>
 {
-    private readonly AppDbContext _db;
-    public GetDiplomaDetailHandler(AppDbContext db)
+    private readonly IDiplomaRepository _repository;
+    public GetDiplomaDetailHandler(IDiplomaRepository repository)
     {
-        _db = db;
+        _repository = repository;
     }
-    private IQueryable<Diploma> VisibleDiplomas()
+
+    public async Task<RequestResponse<DiplomaDto>> Handle(GetDiplomaQuery request, CancellationToken ct)
     {
-        return _db.Diplomas.AsNoTracking().Where(d => !d.IsDeleted &&
-            _db.Quizzes.Any(q => q.DiplomaId == d.Id && !q.IsDeleted && q.Status == QuizStatus.published));
-    }
-    public async Task<DiplomaDto?> Handle(GetDiplomaQuery request, CancellationToken ct)
-    {
-        return await VisibleDiplomas().Where(d => d.Id == request.Id)
-            .Select(d => new DiplomaDto { Id = d.Id, Title = d.Title, Description = d.Description }).SingleOrDefaultAsync(ct);
+        if (request.Id == Guid.Empty) return RequestResponse<DiplomaDto>.Failure(ErrorCode.DiplomaNotFound);
+        var data = await _repository.GetAsync(request.Id, true, ct);
+        return data is null ? RequestResponse<DiplomaDto>.Failure(ErrorCode.DiplomaNotFound) : RequestResponse<DiplomaDto>.Succeed(data);
     }
 }

@@ -5,6 +5,15 @@ namespace exam_system.Features.Diplomas;
 
 public static class DiplomaViewModelMapper
 {
+    public static DiplomaRequestDto ToDto(DiplomaRequestViewModel viewModel)
+    {
+        return new DiplomaRequestDto
+        {
+            Title = viewModel.Title,
+            Description = viewModel.Description
+        };
+    }
+
     public static DiplomaViewModel ToViewModel(DiplomaDto dto)
     {
         return new DiplomaViewModel { Id = dto.Id, Title = dto.Title, Description = dto.Description };

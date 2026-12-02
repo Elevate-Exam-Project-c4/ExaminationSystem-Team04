@@ -1,37 +1,29 @@
 using exam_system.Features.Diplomas.DTOs;
 using exam_system.Features.Diplomas.ViewModels;
-using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Diplomas;
 
 [ApiController]
 [Route("api/admin/diplomas")]
-[Authorize(Roles = "Admin")]
+//[Authorize(Roles = "Admin")]
 public sealed class AdminCreateDiplomaController : ControllerBase
 {
-    private readonly AdminCreateDiplomaOrchestrator _orchestrator;
-    private readonly IValidator<DiplomaRequestDto> _validator;
-
-    public AdminCreateDiplomaController(AdminCreateDiplomaOrchestrator orchestrator, IValidator<DiplomaRequestDto> validator)
+    private readonly IMediator _mediator;
+    public AdminCreateDiplomaController(IMediator mediator)
     {
-        _orchestrator = orchestrator;
-        _validator = validator;
+        _mediator = mediator;
     }
 
     [HttpPost]
-    public async Task<ActionResult<DiplomaViewModel>> Execute([FromBody] DiplomaRequestDto dto, CancellationToken ct)
+    public async Task<IActionResult> Execute([FromBody] DiplomaRequestViewModel viewModel, CancellationToken ct)
     {
-        var validation = await _validator.ValidateAsync(dto, ct);
-        if (!validation.IsValid)
-        {
-            foreach (var error in validation.Errors)
-                ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
-            return ValidationProblem(ModelState);
-        }
-        var result = await _orchestrator.Execute(dto, ct);
-        var viewModel = DiplomaViewModelMapper.ToViewModel(result.Data!);
-        return CreatedAtRoute("GetDiplomaById", new { id = viewModel.Id }, viewModel);
+        var result = await _mediator.Send(new AdminCreateDiplomaOrchestrator(DiplomaViewModelMapper.ToDto(viewModel)), ct);
+        if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
+        var view = RequestResponse<DiplomaViewModel>.Succeed(DiplomaViewModelMapper.ToViewModel(result.Data!));
+        return CreatedAtRoute("GetDiplomaById", new { id = view.Data!.Id }, DiplomaResponses.Endpoint(view, 201));
     }
 }

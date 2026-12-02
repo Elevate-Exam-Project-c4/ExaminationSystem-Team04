@@ -1,26 +1,35 @@
-using System.Data;
-using exam_system.Common.Enums;
 using exam_system.Domain.Entities.Diplomas;
 using exam_system.Features.Diplomas.DTOs;
-using exam_system.Features.Diplomas.ViewModels;
 using exam_system.Features.Shared;
-using exam_system.Persistence.Context;
+using exam_system.Persistence.DataAccess;
+using FluentValidation;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
+
 namespace exam_system.Features.Diplomas;
-public sealed class AdminCreateDiplomaHandler : IRequestHandler<CreateDiplomaCommand, EndpointResponse<DiplomaDto>>
+
+public sealed class AdminCreateDiplomaHandler : IRequestHandler<CreateDiplomaCommand, RequestResponse<DiplomaDto>>
 {
-    private readonly AppDbContext _db;
-    public AdminCreateDiplomaHandler(AppDbContext db)
+    private readonly IDiplomaRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IValidator<DiplomaRequestDto> _validator;
+    public AdminCreateDiplomaHandler(IDiplomaRepository repository, IUnitOfWork unitOfWork, IValidator<DiplomaRequestDto> validator)
     {
-        _db = db;
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+        _validator = validator;
     }
-    public async Task<EndpointResponse<DiplomaDto>> Handle(CreateDiplomaCommand request, CancellationToken ct)
+
+    public async Task<RequestResponse<DiplomaDto>> Handle(CreateDiplomaCommand request, CancellationToken ct)
     {
+        if (request.Data is null)
+            return RequestResponse<DiplomaDto>.Failure(ErrorCode.ValidationError,
+                new Dictionary<string, string[]> { ["Data"] = ["Diploma data is required."] });
+        var validation = await _validator.ValidateAsync(request.Data, ct);
+        if (!validation.IsValid) return DiplomaResponses.Invalid<DiplomaDto>(validation);
         var now = DateTime.UtcNow;
         var diploma = new Diploma { Id = Guid.NewGuid(), Title = request.Data.Title!, Description = request.Data.Description, CreatedAt = now, UpdatedAt = now };
-        _db.Diplomas.Add(diploma);
-        await _db.SaveChangesAsync(ct);
-        return EndpointResponse<DiplomaDto>.OK(new DiplomaDto { Id = diploma.Id, Title = diploma.Title, Description = diploma.Description }, 201);
+        await _repository.AddAsync(diploma, ct);
+        await _unitOfWork.SaveChangesAsync(ct);
+        return RequestResponse<DiplomaDto>.Succeed(new DiplomaDto { Id = diploma.Id, Title = diploma.Title, Description = diploma.Description });
     }
 }

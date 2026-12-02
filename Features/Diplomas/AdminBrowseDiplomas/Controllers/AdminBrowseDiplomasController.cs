@@ -1,8 +1,9 @@
 using exam_system.Features.Diplomas.DTOs;
 using exam_system.Features.Diplomas.ViewModels;
-using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Diplomas;
 
@@ -11,17 +12,18 @@ namespace exam_system.Features.Diplomas;
 [Authorize(Roles = "Admin")]
 public sealed class AdminBrowseDiplomasController : ControllerBase
 {
-    private readonly AdminBrowseDiplomasOrchestrator _orchestrator;
-
-    public AdminBrowseDiplomasController(AdminBrowseDiplomasOrchestrator orchestrator)
+    private readonly IMediator _mediator;
+    public AdminBrowseDiplomasController(IMediator mediator)
     {
-        _orchestrator = orchestrator;
+        _mediator = mediator;
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<DiplomaViewModel>>> Execute(CancellationToken ct)
+    public async Task<IActionResult> Execute(CancellationToken ct)
     {
-        var result = await _orchestrator.Execute(ct);
-        return Ok(result.Select(DiplomaViewModelMapper.ToViewModel).ToList());
+        var result = await _mediator.Send(new AdminBrowseDiplomasOrchestrator(), ct);
+        if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
+        var view = RequestResponse<List<DiplomaViewModel>>.Succeed(result.Data!.Select(DiplomaViewModelMapper.ToViewModel).ToList());
+        return Ok(DiplomaResponses.Endpoint(view));
     }
 }

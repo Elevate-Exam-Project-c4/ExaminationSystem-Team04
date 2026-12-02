@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using exam_system.Features.Diplomas;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile(
@@ -15,6 +17,27 @@ builder.Configuration.AddJsonFile(
 );
 
 builder.Services.AddControllers();
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    var defaultInvalidModelStateResponseFactory = options.InvalidModelStateResponseFactory;
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var path = context.HttpContext.Request.Path;
+        if (!path.StartsWithSegments("/api/diplomas") && !path.StartsWithSegments("/api/admin/diplomas"))
+            return defaultInvalidModelStateResponseFactory(context);
+
+        var errors = context.ModelState.Where(pair => pair.Value?.Errors.Count > 0)
+            .ToDictionary(pair => pair.Key, pair => pair.Value!.Errors
+                .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage) ? "Invalid value." : error.ErrorMessage)
+                .ToArray());
+        return new BadRequestObjectResult(new EndpointResponse<object>
+        {
+            StatusCode = StatusCodes.Status400BadRequest,
+            ErrorCode = ErrorCode.ValidationError,
+            Errors = errors
+        });
+    };
+});
 // Enable these registrations when the real authentication scheme is ready.
 builder.Services.AddAuthentication("Unconfigured")
     .AddScheme<AuthenticationSchemeOptions, UnconfiguredAuthenticationHandler>("Unconfigured", _ => { });
@@ -25,14 +48,6 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 builder.Services.AddPersistenceServices();
-builder.Services.AddScoped<exam_system.Features.Diplomas.AdminBrowseDiplomasOrchestrator>();
-builder.Services.AddScoped<exam_system.Features.Diplomas.AdminGetDiplomaDetailOrchestrator>();
-builder.Services.AddScoped<exam_system.Features.Diplomas.AdminCreateDiplomaOrchestrator>();
-builder.Services.AddScoped<exam_system.Features.Diplomas.AdminUpdateDiplomaOrchestrator>();
-builder.Services.AddScoped<exam_system.Features.Diplomas.AdminDeleteDiplomaOrchestrator>();
-builder.Services.AddScoped<exam_system.Features.Diplomas.BrowseDiplomasOrchestrator>();
-builder.Services.AddScoped<exam_system.Features.Diplomas.GetDiplomaDetailOrchestrator>();
-builder.Services.AddScoped<exam_system.Features.Diplomas.GetDiplomaQuizzesOrchestrator>();
 // Add your other services and configurations here
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(

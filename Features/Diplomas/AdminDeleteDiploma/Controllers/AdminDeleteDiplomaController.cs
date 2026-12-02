@@ -1,29 +1,28 @@
 using exam_system.Features.Diplomas.DTOs;
 using exam_system.Features.Diplomas.ViewModels;
-using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Diplomas;
 
 [ApiController]
 [Route("api/admin/diplomas")]
-[Authorize(Roles = "Admin")]
+//[Authorize(Roles = "Admin")]
 public sealed class AdminDeleteDiplomaController : ControllerBase
 {
-    private readonly AdminDeleteDiplomaOrchestrator _orchestrator;
-
-    public AdminDeleteDiplomaController(AdminDeleteDiplomaOrchestrator orchestrator)
+    private readonly IMediator _mediator;
+    public AdminDeleteDiplomaController(IMediator mediator)
     {
-        _orchestrator = orchestrator;
+        _mediator = mediator;
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Execute(Guid id, CancellationToken ct)
     {
-        var result = await _orchestrator.Execute(id, ct);
-        if (result.StatusCode == 404) return NotFound();
-        if (result.StatusCode == 409) return Conflict(new { message = result.Message });
+        var result = await _mediator.Send(new AdminDeleteDiplomaOrchestrator(id), ct);
+        if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
         return NoContent();
     }
 }

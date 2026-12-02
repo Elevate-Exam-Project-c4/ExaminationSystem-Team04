@@ -1,21 +1,21 @@
 using exam_system.Features.Diplomas.DTOs;
-using exam_system.Features.Diplomas.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed class AdminDeleteDiplomaOrchestrator
+public sealed record AdminDeleteDiplomaOrchestrator(Guid Id) : IRequest<RequestResponse<bool>>;
+
+public sealed class AdminDeleteDiplomaOrchestratorHandler : IRequestHandler<AdminDeleteDiplomaOrchestrator, RequestResponse<bool>>
 {
     private readonly IMediator _mediator;
-
-    public AdminDeleteDiplomaOrchestrator(IMediator mediator)
+    public AdminDeleteDiplomaOrchestratorHandler(IMediator mediator)
     {
         _mediator = mediator;
     }
 
-    public async Task<EndpointResponse> Execute(Guid id, CancellationToken ct)
+    public Task<RequestResponse<bool>> Handle(AdminDeleteDiplomaOrchestrator request, CancellationToken ct)
     {
-        return await _mediator.Send(new DeleteDiplomaCommand(id), ct);
+        return _mediator.Send(new DeleteDiplomaCommand(request.Id), ct);
     }
 }
