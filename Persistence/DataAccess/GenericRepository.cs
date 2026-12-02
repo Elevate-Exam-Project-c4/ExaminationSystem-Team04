@@ -24,6 +24,7 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId>
     public async Task AddAsync(T entity)
         => await _entities.AddAsync(entity);
 
+
     public void Update(T entity) => _entities.Update(entity);
 
     public void Delete(T entity) => _entities.Remove(entity);
@@ -37,4 +38,9 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId>
         softDeletable.DeletedAt = DateTime.UtcNow;
         _entities.Update(entity);
     }
+
+    public void Add(T entity) => _entities.Add(entity);
+
+    public IQueryable<T> GetAll() => _entities.AsQueryable();
+    
 }
