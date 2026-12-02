@@ -54,4 +54,9 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId>
         softDeletable.DeletedAt = DateTime.UtcNow;
         _entities.Update(entity);
     }
+
+    public void Add(T entity) => _entities.Add(entity);
+
+    public IQueryable<T> GetAll() => _entities.AsQueryable();
+    
 }

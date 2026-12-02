@@ -1,0 +1,44 @@
+﻿using exam_system.Domain.Entities.Questions;
+using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
+using exam_system.Features.Quizzes.AdminManageOptions.Queries;
+using exam_system.Features.Shared;
+using exam_system.Persistence.DataAccess;
+using MediatR;
+
+namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
+{
+    public class GetOptionByIdQueryHandler : IRequestHandler<GetOptionByIdQuery, RequestResponse<GetByIdOptionDTO>>
+    {
+        private readonly IGenericRepository<Option, Guid> genericRepository;
+
+        public GetOptionByIdQueryHandler(IGenericRepository<Option, Guid> genericRepository )
+        {
+            this.genericRepository = genericRepository;
+        }
+        public async Task<RequestResponse<GetByIdOptionDTO>> Handle(GetOptionByIdQuery request, CancellationToken cancellationToken)
+        {
+            var option = await genericRepository.GetByIdAsync(request.id);
+            if(option == null)
+            {
+                IDictionary<string, string[]> errors = new Dictionary<string, string[]>()
+                {
+                    { "Option" , new string []{"option not found"} }
+                };
+                return RequestResponse<GetByIdOptionDTO>.Fail(404, errors);
+            }
+            
+            var optionDTO = new GetByIdOptionDTO()
+            {
+                Id = option.Id,
+                Text = option.Text,
+                DeletedAt = option.DeletedAt,
+                IsDeleted = option.IsDeleted,
+                     CreatedAt = option.CreatedAt,
+                     UpdatedAt = option.UpdatedAt,
+            };
+            return RequestResponse<GetByIdOptionDTO>.OK(optionDTO, 200);
+
+
+        }
+    }
+}
