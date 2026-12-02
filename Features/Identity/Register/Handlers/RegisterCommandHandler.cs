@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace exam_system.Features.Identity.Register.Handlers
 {
-    public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RequestResponse<RegisteredUserResult>>
+    public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RequestResponse<Guid>>
     {
         private readonly UserManager<ApplicationUser> _userManager;
 
@@ -18,30 +18,10 @@ namespace exam_system.Features.Identity.Register.Handlers
         {
             _userManager = userManager;
         }
-        public async Task<RequestResponse<RegisteredUserResult>> Handle(RegisterCommand request, CancellationToken cancellationToken)
+        public async Task<RequestResponse<Guid>> Handle(RegisterCommand request, CancellationToken cancellationToken)
         {
-            // 1. Validate Password
-            var passwordErrors = PasswordPolicy.Validate(request.Password);
-
-            if (passwordErrors.Length > 0)
-            {
-                var errors = new Dictionary<string, string[]>
-                {
-                    ["Password"] = passwordErrors
-                };
-
-                return RequestResponse<RegisteredUserResult>.Fail(
-                    400,
-                    errors
-                );
-            }
-
-            // 1. Normaliz The Input
-            var email = request.Email.Trim();
-            var fullName = request.FullName.Trim();
-
             // 2.Check If The Email Is Already Registered
-            var existingUser = await _userManager.FindByEmailAsync(email);
+            var existingUser = await _userManager.FindByEmailAsync(request.Email);
             if(existingUser is not null)
             {
                 return EmailAlreadyRegistered();
@@ -49,9 +29,9 @@ namespace exam_system.Features.Identity.Register.Handlers
 
             var user = new ApplicationUser
             {
-                FullName = fullName,
-                Email = email,
-                UserName = email,
+                FullName = request.FullName,
+                Email = request.Email,
+                UserName = request.Email,
                 Role = UserRole.Student,
                 AccountStatus = AccountStatus.Pending,
                 EmailConfirmed = false,
@@ -78,29 +58,25 @@ namespace exam_system.Features.Identity.Register.Handlers
                         group => group.Key,
                         group => group.Select(e => e.Description).ToArray()
                     );
-                return RequestResponse<RegisteredUserResult>.Fail
+                return RequestResponse<Guid>.Fail
                  (
                         400,
                         errors
                  );
             }
 
-            // 5. Return Internal Registeration Data To The Orchestrator
-            var registeredUser = new RegisteredUserResult(user.Id, user.Email);
-            return RequestResponse<RegisteredUserResult>.OK(
-                registeredUser,
-                201
-            );
+            // 5. Return Internal Registeration Id To The Orchestrator
+            return RequestResponse<Guid>.OK(user.Id,201);
         }
 
-        private RequestResponse<RegisteredUserResult> EmailAlreadyRegistered()
+        private RequestResponse<Guid> EmailAlreadyRegistered()
         {
             var errors = new Dictionary<string, string[]>
             {
                 ["Email"] = ["Email already registered"]
             };
 
-            return RequestResponse<RegisteredUserResult>.Fail(
+            return RequestResponse<Guid>.Fail(
                 409,
                 errors
             );

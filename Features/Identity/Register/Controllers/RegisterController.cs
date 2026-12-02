@@ -1,4 +1,8 @@
-﻿using exam_system.Features.Identity.Register.Commands;
+﻿using Azure;
+using exam_system.Features.Identity.Register.Commands;
+using exam_system.Features.Identity.Register.DTOs;
+using exam_system.Features.Identity.Register.ViewModels;
+using exam_system.Features.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,11 +20,33 @@ namespace exam_system.Features.Identity.Register.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register([FromBody] RegisterOrchestratorCommand command, CancellationToken cancellationToken)
+        public async Task<IActionResult> Register([FromBody] RegisterViewModel model, CancellationToken cancellationToken)
         {
-            var responce = await _mediator.Send(command,  cancellationToken);
+            var command = new RegisterOrchestratorCommand(
+                                model.FullName?.Trim() ?? string.Empty,
+                                model.Email?.Trim() ?? string.Empty,
+                                model.Password
+                            );
+            var response = await _mediator.Send(command,  cancellationToken);
 
-            return StatusCode(responce.StatusCode , responce);
+            if (!response.Success)
+            {
+                var errorResponse = EndpointResponse<RegisteredUserResult>.Fail(
+                    response.StatusCode,
+                    "Registration failed.",
+                    response.Errors
+                );
+
+                return StatusCode(errorResponse.StatusCode, errorResponse);
+            }
+
+            var successResponse = EndpointResponse<RegisteredUserResult>.OK(
+                response.Data!,
+                response.StatusCode,
+                "Registration successful."
+            );
+
+            return StatusCode(successResponse.StatusCode, successResponse);
         }
 
 

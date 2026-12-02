@@ -29,23 +29,37 @@ namespace exam_system.Features.Identity.Register.Handlers
 
             if (!registerResponce.Success)
             {
-                return RequestResponse<RegisteredUserResult>.Fail(registerResponce.StatusCode, registerResponce.Errors);
+                return RequestResponse<RegisteredUserResult>.Fail
+                    (
+                      registerResponce.StatusCode,
+                      registerResponce.Errors
+                    );
             }           
 
-            var RegisteredUser = registerResponce.Data;
+            var UserId = registerResponce.Data;
 
             // Step2: Send Otp
-            var OtpResponce = await _mediator.Send(new SendOtpCommand(RegisteredUser!.UserId, RegisteredUser.Email) , cancellationToken);
+            var normalizedEmail = request.Email.Trim();
+            var OtpResponse = await _mediator.Send(new SendOtpCommand(UserId, normalizedEmail) , cancellationToken);
+
+            if (!OtpResponse.Success)
+            {
+                return RequestResponse<RegisteredUserResult>.Fail(
+                    OtpResponse.StatusCode,
+                    OtpResponse.Errors
+                );
+            }
 
             // Step 3: Prepare final registration response
+            var emailSent = OtpResponse.Data == true;
 
-            var emailSent = OtpResponce.Success && OtpResponce.Data?.EmailSent == true;
             var result = new RegisteredUserResult(
-                RegisteredUser.UserId,
-                RegisteredUser.Email,
-                emailSent);
+                UserId,
+                normalizedEmail,
+                emailSent
+            );
 
-            return RequestResponse<RegisteredUserResult>.OK(result , 201);
+            return RequestResponse<RegisteredUserResult>.OK(result, 201);
         }
     }
 }
