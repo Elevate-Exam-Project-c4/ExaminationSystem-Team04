@@ -23,42 +23,67 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
             var options = await genericRepository.GetAll().Where(x => x.QuestionId == request.questionId && !x.IsDeleted).ToListAsync();
 
             // for each past option do soft delete.
-            foreach (var option in options) { 
-                option.IsDeleted = true;
-                option.DeletedAt = DateTime.Now;
-                genericRepository.Update(option);
-            }
-            // to deactive first then add 
-            await unitOfWork.SaveChangesAsync();
-
-
-            // create the configuration (new QuestionOption)
-            foreach (var choice in request.options)
+            var transaction = await unitOfWork.BeginTransactionAsync();
+            try
             {
-                var questionOption = new QuestionOption()
+                
+                foreach (var option in options)
                 {
-
-                    IsCorrect = choice.IsCorrect,
-                    OptionId = choice.OptionId,
-                    OrderIndex = choice.OrderIndex,
-                    QuestionId = request.questionId,
-                    
-                };
-                genericRepository.Add(questionOption);
-
-            }
-            //save 
-          var res = await  unitOfWork.SaveChangesAsync();
-            if (res <= 0)
-            {
-                return RequestResponse<bool>.Fail(
-                    400,
-                    new Dictionary<string, string[]>
+                    option.IsDeleted = true;
+                    option.DeletedAt = DateTime.UtcNow;
+                    genericRepository.Update(option);
+                }
+                // to deactive first then add 
+                await unitOfWork.SaveChangesAsync();
+                // create the configuration (new QuestionOption)
+                foreach (var choice in request.options)
+                {
+                    var questionOption = new QuestionOption()
                     {
+
+                        IsCorrect = choice.IsCorrect,
+                        OptionId = choice.OptionId,
+                        OrderIndex = choice.OrderIndex,
+                        QuestionId = request.questionId,
+
+                    };
+                    genericRepository.Add(questionOption);
+
+                }
+                //save 
+                var res = await unitOfWork.SaveChangesAsync();
+                if (res <= 0)
+                {
+                   await transaction.RollbackAsync();
+                    return RequestResponse<bool>.Fail(
+                        400,
+                        new Dictionary<string, string[]>
+                        {
                         { "Error", new[] { "Failed to replace question options." } }
-                    });
+                        });
+                }
+
+                await transaction.CommitAsync();
+                return RequestResponse<bool>.OK(true);
+
+            }catch
+            {
+
+                await transaction.RollbackAsync();
+                return RequestResponse<bool>.Fail(
+                        400,
+                        new Dictionary<string, string[]>
+                        {
+                        { "Error", new[] { "Failed to replace question options." } }
+                        });
+
             }
-            return RequestResponse<bool>.OK(true);
+            
+
+
+           
+          
+            
         }
     }
 }

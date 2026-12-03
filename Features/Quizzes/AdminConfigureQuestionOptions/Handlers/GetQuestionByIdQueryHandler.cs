@@ -3,6 +3,7 @@ using exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Queries;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
 {
@@ -16,8 +17,8 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
         }
         public async Task<RequestResponse<bool>> Handle(GetQuestionByIdQuery request, CancellationToken cancellationToken)
         {
-            var question = await genericRepository.GetByIdAsync(request.questionId);
-            if(question==null)
+            var exists = await genericRepository.GetAll().AsNoTracking().AnyAsync(x => x.Id == request.questionId && !x.IsDeleted, cancellationToken);
+            if(!exists)
             {
                 var errors = new Dictionary<string, string[]>
                 {

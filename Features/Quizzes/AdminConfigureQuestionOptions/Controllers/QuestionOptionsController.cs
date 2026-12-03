@@ -1,5 +1,6 @@
 ﻿using exam_system.Features.Quizzes.AdminConfigureQuestionOptions.DTOs;
 using exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Orchestrators;
+using exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Queries;
 using exam_system.Features.Quizzes.AdminConfigureQuestionOptions.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
@@ -26,14 +27,14 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Controllers
         [HttpGet("{questionId:guid}")]
         public async Task<IActionResult> GetQuestionOptions(Guid questionId)
         {
-            var response = await  mediator.Send(new GetQuestionOptionsOrchestrator(questionId));
+            var response = await  mediator.Send(new GetQuestionOptionsQuery(questionId));
             if(!response.Success || response.Data == null)
             {
                 return StatusCode(response.StatusCode, EndpointResponse.Fail(response.StatusCode, "Failed To Load Question Options.", response.Errors));
             }
             var data = new QuestionOptionsViewModel
             {
-                QuestionId = questionId,
+                QuestionId = response.Data.QuestionId,
                 Choices = response.Data.Choices.Select(x => new QuestionOptionItemViewModel()
                 {
                     IsCorrect = x.IsCorrect ,
@@ -53,7 +54,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Controllers
         [HttpPut("{questionId:guid}")]
         public async Task <IActionResult> ReplaceQuestiobOptions(Guid questionId  , [FromBody]ToReplaceQuestionOptionsViewModel Options)
         {
-            var optionsDTo = Options.Options.Select(x => new QuestionOptionConfigurationDTO()
+            var optionsDTo = Options.Options?.Select(x => new QuestionOptionConfigurationDTO()
             {
                 IsCorrect = x.IsCorrect ,
                OptionId = x.OptionId ,
