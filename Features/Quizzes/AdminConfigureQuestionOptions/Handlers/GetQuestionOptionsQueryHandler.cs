@@ -10,34 +10,45 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
 {
     public class GetQuestionOptionsQueryHandler : IRequestHandler<GetQuestionOptionsQuery, RequestResponse<QuestionOptionsDTO>>
     {
-        private readonly IGenericRepository<QuestionOption, Guid> genericRepository;
+        private readonly IGenericRepository<Question, Guid> genericRepository;
 
-        public GetQuestionOptionsQueryHandler(IGenericRepository<QuestionOption, Guid> genericRepository)
+        public GetQuestionOptionsQueryHandler(IGenericRepository<Question, Guid> genericRepository)
         {
             this.genericRepository = genericRepository;
         }
         public async Task<RequestResponse<QuestionOptionsDTO>> Handle(GetQuestionOptionsQuery request, CancellationToken cancellationToken)
         {
 
-            var options = await genericRepository.GetAll().Where(x => x.QuestionId == request.questionId && !x.IsDeleted)
-                         .OrderBy(x => x.OrderIndex)
-                         .Select(x => new QuestionOptionItemDTO
-                         {
-                             IsCorrect = x.IsCorrect,
-                             OptionId = x.OptionId,
-                             Text = x.Option.Text,
-                             OrderIdex = x.OrderIndex,
-                         }).ToListAsync();
+            var options = await genericRepository.GetAll().AsNoTracking().
+                Where(q => q.Id == request.questionId && !q.IsDeleted).
+                Select(q => new QuestionOptionsDTO
+                {
+                    QuestionId = request.questionId,
+                    Choices = q.QuestionOptions.Where(qo => !qo.IsDeleted && !qo.Option.IsDeleted)
+                    .OrderBy(qo => qo.OrderIndex)
+                    .Select(x => new QuestionOptionItemDTO
+                    {
+                        IsCorrect = x.IsCorrect,
+                        OrderIdex = x.OrderIndex,
+                        Text = x.Option.Text,
+                        OptionId = x.OptionId
+                    }).ToList()
+
+                }).FirstOrDefaultAsync();
 
 
-            var response = new QuestionOptionsDTO()
+            if (options == null)
             {
-                Choices = options,
-                QuestionId = request.questionId,
+                return RequestResponse<QuestionOptionsDTO>.Fail(
+                    404,
+                    new Dictionary<string, string[]>
+                    {
+                        { "QuestionId", new[] { "Question not found." } }
+                    });
+            }
 
-            };
 
-            return RequestResponse<QuestionOptionsDTO>.OK(response, 200);
+            return RequestResponse<QuestionOptionsDTO>.OK(options, 200);
 
 
 

@@ -18,7 +18,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
         }
         public async Task<RequestResponse<GetByIdOptionDTO>> Handle(GetOptionByIdQuery request, CancellationToken cancellationToken)
         {
-            var optionDTO = await genericRepository.GetAll().AsNoTracking().Where(o => o.Id == request.id).Select(o => new GetByIdOptionDTO()
+            var optionDTO = await genericRepository.GetAll().AsNoTracking().Where(o => o.Id == request.id && !o.IsDeleted).Select(o => new GetByIdOptionDTO()
             {
                 Id = o.Id,
                 Text = o.Text,

@@ -21,7 +21,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
         public async Task<RequestResponse<PaginatedResult<GetOptionsDTO>>> Handle(GetOptionsQuery request, CancellationToken cancellationToken)
         {
 
-            var query =  genericRepository.GetAll();
+            var query =  genericRepository.GetAll().Where(x => !x.IsDeleted);
 
            
             if (!string.IsNullOrWhiteSpace(request.Search))
