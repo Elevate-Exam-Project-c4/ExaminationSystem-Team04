@@ -977,7 +977,7 @@ namespace exam_system.Migrations
 
                     b.HasIndex("QuizId1");
 
-                    b.ToTable("QuizQuestion");
+                    b.ToTable("QuizQuestion", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
