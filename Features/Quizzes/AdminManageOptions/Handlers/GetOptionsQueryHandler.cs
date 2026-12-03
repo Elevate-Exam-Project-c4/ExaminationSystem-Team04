@@ -30,7 +30,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
             }
             
 
-            var items = await query.Skip((request.pageIndex - 1) * request.pageSize)
+            var items = await query.OrderBy(x => x.CreatedAt).Skip((request.pageIndex - 1) * request.pageSize)
                 .Take(request.pageSize).Select(x => new GetOptionsDTO
                 {
                     Id = x.Id,
@@ -46,7 +46,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
                 Items = items,
                 PageIndex = request.pageIndex,
                 PageSize = request.pageSize,
-                TotalCount = query.Count()
+                TotalCount = await query.CountAsync(cancellationToken)
             };
 
             return RequestResponse<PaginatedResult<GetOptionsDTO>>.OK(paginatedResult, 200);

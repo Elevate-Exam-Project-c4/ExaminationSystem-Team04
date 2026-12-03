@@ -4,6 +4,7 @@ using exam_system.Features.Quizzes.AdminManageOptions.Queries;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
 {
@@ -17,8 +18,17 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
         }
         public async Task<RequestResponse<GetByIdOptionDTO>> Handle(GetOptionByIdQuery request, CancellationToken cancellationToken)
         {
-            var option = await genericRepository.GetByIdAsync(request.id);
-            if(option == null)
+            var optionDTO = await genericRepository.GetAll().AsNoTracking().Where(o => o.Id == request.id).Select(o => new GetByIdOptionDTO()
+            {
+                Id = o.Id,
+                Text = o.Text,
+                DeletedAt = o.DeletedAt,
+                IsDeleted = o.IsDeleted,
+                CreatedAt = o.CreatedAt,
+                UpdatedAt = o.UpdatedAt
+
+            }).FirstOrDefaultAsync(cancellationToken);
+            if(optionDTO == null)
             {
                 IDictionary<string, string[]> errors = new Dictionary<string, string[]>()
                 {
@@ -27,15 +37,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
                 return RequestResponse<GetByIdOptionDTO>.Fail(404, errors);
             }
             
-            var optionDTO = new GetByIdOptionDTO()
-            {
-                Id = option.Id,
-                Text = option.Text,
-                DeletedAt = option.DeletedAt,
-                IsDeleted = option.IsDeleted,
-                     CreatedAt = option.CreatedAt,
-                     UpdatedAt = option.UpdatedAt,
-            };
+            
             return RequestResponse<GetByIdOptionDTO>.OK(optionDTO, 200);
 
 

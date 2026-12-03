@@ -20,11 +20,13 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
         {
             var option = new Option()
             {
-                Text = request.text
+                Text = request.text,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
             };
 
-              genericRepository.Add(option);
-            option.CreatedAt = DateTime.Now;
+            genericRepository.Add(option);
+            
             var res =  await unitOfWork.SaveChangesAsync();
            return res > 0 ? RequestResponse<Guid>.OK(option.Id , 201)   :  RequestResponse<Guid>.Fail(400, new Dictionary<string, string[]>() { { "Error", new string[] { "Failed to create option" } } });
 
