@@ -1,6 +1,7 @@
 using exam_system.Common.Enums;
 using exam_system.Domain.Entities.Diplomas;
 using exam_system.Features.Diplomas.DTOs;
+using exam_system.Features.Shared;
 using exam_system.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,6 +46,74 @@ public sealed class DiplomaRepository : GenericRepository<Diploma, Guid>, IDiplo
     {
         return Active(studentVisibleOnly).OrderBy(d => d.Title)
             .Select(d => new DiplomaDto { Id = d.Id, Title = d.Title, Description = d.Description }).ToListAsync(ct);
+    }
+
+    public async Task<PaginatedResult<StudentDiplomaDto>> StudentBrowseAsync(Guid StudentID, int pageNumber, int pageSize, CancellationToken ct)
+    {
+        {
+            var query = Active(true);
+
+            var total = await query.CountAsync(ct);
+
+            var items = await query
+                .OrderBy(d => d.Title)
+                .ThenBy(d => d.Id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(d => new StudentDiplomaDto
+                {
+                    Id = d.Id,
+                    Title = d.Title,
+                    Description = d.Description,
+
+                    IsEnrolled = _db.Enrollments.Any(e =>
+                        e.DiplomaId == d.Id &&
+                        e.StudentId == StudentID &&
+                        !e.IsDeleted),
+
+                    PublishedQuizCount = _db.Quizzes.Count(q =>
+                        q.DiplomaId == d.Id &&
+                        !q.IsDeleted &&
+                        q.Status == QuizStatus.published),
+
+                    AttemptedQuizCount = _db.Quizzes.Count(q =>
+                        q.DiplomaId == d.Id &&
+                        !q.IsDeleted &&
+                        q.Status == QuizStatus.published &&
+                        _db.QuizAttempts.Any(a =>
+                            a.QuizId == q.Id &&
+                            a.StudentId == StudentID &&
+                            !a.IsDeleted &&
+                            a.Status == QuizAttemptStatus.Submitted)),
+
+                    PassedQuizCount = _db.Quizzes.Count(q =>
+                        q.DiplomaId == d.Id &&
+                        !q.IsDeleted &&
+                        q.Status == QuizStatus.published &&
+                        _db.QuizAttempts.Any(a =>
+                            a.QuizId == q.Id &&
+                            a.StudentId == StudentID &&
+                            !a.IsDeleted &&
+                            a.Status == QuizAttemptStatus.Submitted &&
+                            a.IsPassed))
+                })
+                .ToListAsync(ct);
+
+            foreach (var item in items)
+            {
+                item.IsCompleted =
+                    item.PublishedQuizCount > 0 &&
+                    item.PassedQuizCount == item.PublishedQuizCount;
+            }
+
+            return new PaginatedResult<StudentDiplomaDto>
+            {
+                Items = items,
+                Total = total,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+        }
     }
 
     public Task<DiplomaDto?> GetAsync(Guid id, bool studentVisibleOnly, CancellationToken ct)

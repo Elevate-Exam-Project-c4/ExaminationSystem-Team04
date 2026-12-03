@@ -4,9 +4,16 @@ using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed record BrowseDiplomasOrchestrator() : IRequest<RequestResponse<List<DiplomaDto>>>;
+public sealed record BrowseDiplomasOrchestrator( Guid StudentId, int PageNumber, int PageSize ) : IRequest<RequestResponse<PaginatedResult<StudentDiplomaDto>>>;
 
-public sealed class BrowseDiplomasOrchestratorHandler : IRequestHandler<BrowseDiplomasOrchestrator, RequestResponse<List<DiplomaDto>>>
+
+
+
+
+
+
+
+public sealed class BrowseDiplomasOrchestratorHandler : IRequestHandler<BrowseDiplomasOrchestrator, RequestResponse<PaginatedResult<StudentDiplomaDto>>>
 {
     private readonly IMediator _mediator;
     public BrowseDiplomasOrchestratorHandler(IMediator mediator)
@@ -14,8 +21,8 @@ public sealed class BrowseDiplomasOrchestratorHandler : IRequestHandler<BrowseDi
         _mediator = mediator;
     }
 
-    public Task<RequestResponse<List<DiplomaDto>>> Handle(BrowseDiplomasOrchestrator request, CancellationToken ct)
+    public Task<RequestResponse<PaginatedResult<StudentDiplomaDto>>> Handle(BrowseDiplomasOrchestrator request, CancellationToken ct)
     {
-        return _mediator.Send(new BrowseDiplomasQuery(), ct);
+        return _mediator.Send(new BrowseDiplomasQuery(request.StudentId, request.PageNumber, request.PageSize), ct);
     }
 }

@@ -5,7 +5,7 @@ using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed class BrowseDiplomasHandler : IRequestHandler<BrowseDiplomasQuery, RequestResponse<List<DiplomaDto>>>
+public sealed class BrowseDiplomasHandler : IRequestHandler<BrowseDiplomasQuery, RequestResponse<PaginatedResult<StudentDiplomaDto>>>
 {
     private readonly IDiplomaRepository _repository;
     public BrowseDiplomasHandler(IDiplomaRepository repository)
@@ -13,9 +13,9 @@ public sealed class BrowseDiplomasHandler : IRequestHandler<BrowseDiplomasQuery,
         _repository = repository;
     }
 
-    public async Task<RequestResponse<List<DiplomaDto>>> Handle(BrowseDiplomasQuery request, CancellationToken ct)
+    public async Task<RequestResponse<PaginatedResult<StudentDiplomaDto>>> Handle(BrowseDiplomasQuery request, CancellationToken ct)
     {
-        var data = await _repository.BrowseAsync(true, ct);
-        return RequestResponse<List<DiplomaDto>>.Succeed(data);
+        var data = await _repository.StudentBrowseAsync(request.StudentId, request.PageNumber, request.PageSize, ct);
+        return RequestResponse<PaginatedResult<StudentDiplomaDto>>.Succeed(data);
     }
 }

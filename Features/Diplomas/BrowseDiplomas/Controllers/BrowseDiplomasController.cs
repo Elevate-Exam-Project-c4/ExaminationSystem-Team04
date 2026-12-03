@@ -4,12 +4,13 @@ using exam_system.Features.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace exam_system.Features.Diplomas;
 
 [ApiController]
 [Route("api/diplomas")]
-[Authorize]
+//[Authorize]
 public sealed class BrowseDiplomasController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -19,11 +20,21 @@ public sealed class BrowseDiplomasController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Execute(CancellationToken ct)
+    public async Task<IActionResult> Execute(  [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
     {
-        var result = await _mediator.Send(new BrowseDiplomasOrchestrator(), ct);
-        if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
-        var view = RequestResponse<List<DiplomaViewModel>>.Succeed(result.Data!.Select(DiplomaViewModelMapper.ToViewModel).ToList());
-        return Ok(DiplomaResponses.Endpoint(view));
+        var studentIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(studentIdValue, out var studentId))
+        {
+            return Unauthorized();
+        }
+        var result = await _mediator.Send(new BrowseDiplomasOrchestrator(studentId, pageNumber, pageSize), ct); 
+
+        if (!result.IsSuccess)
+        {
+            return DiplomaResponses.Failure(this, result);
+        }
+
+        return Ok(DiplomaResponses.Endpoint(result));
     }
 }
