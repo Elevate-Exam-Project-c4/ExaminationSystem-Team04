@@ -5,7 +5,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.ViewModels
     public class ToUpdateOptionViewModel
     {
         [Required]
-        [MinLength(2)]
+        
         public string Text { get; set; } = string.Empty;
     }
 }

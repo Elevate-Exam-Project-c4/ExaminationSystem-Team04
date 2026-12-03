@@ -48,8 +48,8 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Handlers
 
             option.Text = request.newText;
             genericRepository.Update(option);
-            option.UpdatedAt = DateTime.Now;
-           var res = await  unitOfWork.SaveChangesAsync();
+            option.UpdatedAt = DateTime.UtcNow;
+            var res = await  unitOfWork.SaveChangesAsync();
             return res > 0 ? RequestResponse<bool>.OK(true, 200) : RequestResponse<bool>.Fail(400, new Dictionary<string, string[]>
                 {
                     { "Option"  , new string []{"Failed To Update The Option "}
