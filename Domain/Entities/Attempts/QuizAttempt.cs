@@ -13,7 +13,7 @@ namespace exam_system.Domain.Entities.Attempts
         public ApplicationUser Student { get; set; }
         public Quiz Quiz { get; set; }
 
-        public QuizAttemptStatus Status = QuizAttemptStatus.InProgress;
+        public QuizAttemptStatus Status { get; set; } = QuizAttemptStatus.InProgress;
         public DateTime AttemptStartDate { get; set; }
         public DateTime AttemptDeadline {  get; set; }
         public int NavigationVersion { get; set; } = 0;
