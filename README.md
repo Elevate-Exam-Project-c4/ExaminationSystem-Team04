@@ -106,3 +106,54 @@ This index is for navigation only; it does not replace the requirements.
   Navigation, Review and Submit responsibilities.
 - The periodic recovery mechanism is optional as stated in V4.4.
 - Keep your own Git history; the supplied source history has been removed.
+
+## Diploma management (EXAM-13)
+
+Admin endpoints (require the `Admin` role):
+
+- `GET /api/admin/diplomas` and `GET /api/admin/diplomas/{id}`
+- `POST /api/admin/diplomas` with `{ "title": "Backend", "description": "Optional" }`
+- `PUT /api/admin/diplomas/{id}` with the same body
+- `DELETE /api/admin/diplomas/{id}` (204, 404, or 409 for active enrollments)
+
+Catalog endpoints: `GET /api/diplomas`, `GET /api/diplomas/{id}`,
+`GET /api/diplomas/{id}/quizzes`. Only non-deleted diplomas containing at least
+one non-deleted published quiz and their published quizzes are visible here.
+Enrollment is treated as active when `IsDeleted` is false, because the current
+model has no other enrollment status. Deletion preserves attempts and quizzes.
+Enrollment creation must also verify that the diploma is not deleted within a
+transaction, to avoid a concurrent enrollment after deletion.
+
+The temporary `Unconfigured` authentication scheme rejects all requests to protected
+endpoints. Replace it with the real authentication scheme and provide the `Admin`
+role before using the endpoints. Quiz publishing and
+historical attempt endpoints belong to their respective stories and are not yet
+implemented here.
+
+### Diploma request flow and responses
+
+Controllers accept a request ViewModel from the frontend and map it to a DTO;
+handlers map the DTO to the domain entity. Controllers send MediatR orchestrator requests. Each orchestrator forwards to
+its command or query and passes through the cancellation token. Handlers return
+`RequestResponse<T>` with a success flag, data, and a typed `ErrorCode`; HTTP
+status mapping occurs in the controllers. Create and update validate the DTO in
+their handlers, so validation also applies when commands are sent outside HTTP.
+An empty diploma ID is treated as not found. Deletion checks active enrollments in a
+serializable database transaction and performs a soft delete.
+
+Diploma endpoints now return an `EndpointResponse<T>` envelope containing
+`success`, `statusCode`, `data`, `errorCode`, `errors`, `message`, and
+`timeStamp`, including validation and business failures. This changes the JSON
+contract from the previous unwrapped responses; clients must read `data`.
+Successful DELETE remains `204 No Content`. Malformed requests rejected by
+ASP.NET model binding also receive a validation envelope. Authentication and
+authorization failures are produced by ASP.NET before the controller runs.
+
+Diploma handlers use `IDiplomaRepository`, which inherits the generic repository
+operations and adds diploma-specific queries, and `IUnitOfWork` for tracked saves
+and the deletion transaction. The update repository uses a filtered `ExecuteUpdateAsync` to modify only the title,
+description and update time in one database operation. It does not invoke
+`SaveChanges` interceptors or synchronize tracked entities; callers must avoid
+mixing it with tracked changes to the same diploma in one context. The
+serializable deletion check must still be paired with an appropriately
+transactional enrollment-creation implementation.

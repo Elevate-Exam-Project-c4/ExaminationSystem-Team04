@@ -6,6 +6,11 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
+using exam_system.Features.Diplomas;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
+
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile(
@@ -15,6 +20,31 @@ builder.Configuration.AddJsonFile(
 );
 
 builder.Services.AddControllers();
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    var defaultInvalidModelStateResponseFactory = options.InvalidModelStateResponseFactory;
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var path = context.HttpContext.Request.Path;
+        if (!path.StartsWithSegments("/api/diplomas") && !path.StartsWithSegments("/api/admin/diplomas"))
+            return defaultInvalidModelStateResponseFactory(context);
+
+        var errors = context.ModelState.Where(pair => pair.Value?.Errors.Count > 0)
+            .ToDictionary(pair => pair.Key, pair => pair.Value!.Errors
+                .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage) ? "Invalid value." : error.ErrorMessage)
+                .ToArray());
+        return new BadRequestObjectResult(new EndpointResponse<object>
+        {
+            StatusCode = StatusCodes.Status400BadRequest,
+            ErrorCode = ErrorCode.ValidationError,
+            Errors = errors
+        });
+    };
+});
+// Enable these registrations when the real authentication scheme is ready.
+builder.Services.AddAuthentication("Unconfigured")
+    .AddScheme<AuthenticationSchemeOptions, UnconfiguredAuthenticationHandler>("Unconfigured", _ => { });
+builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 // Add MediatR and FluentValidation services
@@ -36,6 +66,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseExceptionHandler();
 app.MapControllers();
 
