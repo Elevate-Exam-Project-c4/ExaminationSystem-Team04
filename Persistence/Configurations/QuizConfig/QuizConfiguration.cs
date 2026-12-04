@@ -73,11 +73,11 @@ namespace exam_system.Persistence.Configurations.QuizConfig
                    .HasForeignKey(q => q.DiplomaId)
                    .OnDelete(DeleteBehavior.Restrict);
 
-            // Relationship: Quiz (1) to QuizQuestions (Many)
-            builder.HasMany(q => q.QuizQuestions)
-                   .WithOne()
-                   .HasForeignKey(qq => qq.QuizId)
-                   .OnDelete(DeleteBehavior.Restrict);
+            //// Relationship: Quiz (1) to QuizQuestions (Many)
+            //builder.HasMany(q => q.QuizQuestions)
+            //       .WithOne()
+            //       .HasForeignKey(qq => qq.QuizId)
+            //       .OnDelete(DeleteBehavior.Restrict);
 
             // Relationship: Quiz (1) to QuizAttempts (Many)
             builder.HasMany(q => q.QuizAttempts)
