@@ -1,3 +1,4 @@
+using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
 using exam_system.Common.Behaviors;
 using exam_system.Common.Exceptions;
 using exam_system.Persistence;
@@ -52,6 +53,11 @@ builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddPersistenceServices();
+builder.Services.AddScoped<CreateQuestionOrchestrator>();
+builder.Services.AddScoped<GetQuestionsOrchestrator>();
+builder.Services.AddScoped<GetQuestionByIdOrchestrator>();
+builder.Services.AddScoped<DeleteQuestionOrchestrator>();
+builder.Services.AddScoped<UpdateQuestionOrchestrator>();
 // Add your other services and configurations here
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
