@@ -1,7 +1,8 @@
-using exam_system.Domain.Common;
 using exam_system.Common.Interfaces;
+using exam_system.Domain.Common;
 using exam_system.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1;
 
 namespace exam_system.Persistence.DataAccess;
 
@@ -37,4 +38,10 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId>
         softDeletable.DeletedAt = DateTime.UtcNow;
         _entities.Update(entity);
     }
+    public IQueryable<T> GetQueryable()
+    {
+        return _entities.AsQueryable();
+    }
+
+  
 }

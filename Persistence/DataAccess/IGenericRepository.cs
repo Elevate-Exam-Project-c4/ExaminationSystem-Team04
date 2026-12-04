@@ -11,4 +11,5 @@ public interface IGenericRepository<T, TId>
     void Update(T entity);
     void Delete(T entity);
     void SoftDelete(T entity);
+    IQueryable<T> GetQueryable();
 }

@@ -1,5 +1,6 @@
-using exam_system.Persistence.Context;
+using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
 using exam_system.Persistence;
+using exam_system.Persistence.Context;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 builder.Services.AddPersistenceServices();
+//orchestration
+builder.Services.AddScoped<CreateQuestionOrchestrator>();
+builder.Services.AddScoped<GetQuestionsOrchestrator>();
+builder.Services.AddScoped<GetQuestionByIdOrchestrator>();
+builder.Services.AddScoped<DeleteQuestionOrchestrator>();
 // Add your other services and configurations here
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
