@@ -1,6 +1,7 @@
 using exam_system.Common.Behaviors;
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators;
 using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
+using exam_system.Features.Quizzes.AdminQuizPublishCheck.Orchestrators;
 using exam_system.Persistence;
 using exam_system.Persistence.Context;
 using FluentValidation;
@@ -33,6 +34,8 @@ builder.Services.AddScoped<DeleteQuestionOrchestrator>();
 builder.Services.AddScoped<UpdateQuestionOrchestrator>();
 //orchestration->quiz configuration
 builder.Services.AddScoped<ConfigureQuizQuestionsOrchestrator>();
+//orchestration->quiz publish check
+builder.Services.AddScoped<GetQuizReadinessOrchestrator>();
 // Add your other services and configurations here
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
