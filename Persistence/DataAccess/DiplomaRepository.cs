@@ -58,7 +58,7 @@ public sealed class DiplomaRepository : GenericRepository<Diploma, Guid>, IDiplo
             var items = await query
                 .OrderBy(d => d.Title)
                 .ThenBy(d => d.Id)
-                .Skip((pageNumber - 1) * pageSize)
+                .Skip(checked((pageNumber - 1) * pageSize))
                 .Take(pageSize)
                 .Select(d => new StudentDiplomaDto
                 {
@@ -84,7 +84,7 @@ public sealed class DiplomaRepository : GenericRepository<Diploma, Guid>, IDiplo
                             a.QuizId == q.Id &&
                             a.StudentId == StudentID &&
                             !a.IsDeleted &&
-                            a.Status == QuizAttemptStatus.Submitted)),
+                            (a.Status == QuizAttemptStatus.Submitted || a.Status == QuizAttemptStatus.TimeOut))),
 
                     PassedQuizCount = _db.Quizzes.Count(q =>
                         q.DiplomaId == d.Id &&
@@ -94,7 +94,7 @@ public sealed class DiplomaRepository : GenericRepository<Diploma, Guid>, IDiplo
                             a.QuizId == q.Id &&
                             a.StudentId == StudentID &&
                             !a.IsDeleted &&
-                            a.Status == QuizAttemptStatus.Submitted &&
+                            (a.Status == QuizAttemptStatus.Submitted || a.Status == QuizAttemptStatus.TimeOut) &&
                             a.IsPassed))
                 })
                 .ToListAsync(ct);
@@ -109,8 +109,8 @@ public sealed class DiplomaRepository : GenericRepository<Diploma, Guid>, IDiplo
             return new PaginatedResult<StudentDiplomaDto>
             {
                 Items = items,
-                Total = total,
-                PageNumber = pageNumber,
+                TotalCount = total,
+                PageIndex = pageNumber,
                 PageSize = pageSize
             };
         }

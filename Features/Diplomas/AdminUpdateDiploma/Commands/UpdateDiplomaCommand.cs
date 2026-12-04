@@ -4,4 +4,4 @@ using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed record UpdateDiplomaCommand(Guid Id, DiplomaRequestDto Data) : IRequest<RequestResponse<DiplomaDto>>;
+public sealed record UpdateDiplomaCommand(Guid Id, DiplomaRequestDto Data) : IRequest<RequestResponse<Guid>>;

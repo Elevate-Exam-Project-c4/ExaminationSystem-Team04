@@ -23,7 +23,6 @@ public sealed class AdminUpdateDiplomaController : ControllerBase
     {
         var result = await _mediator.Send(new AdminUpdateDiplomaOrchestrator(id, DiplomaViewModelMapper.ToDto(viewModel)), ct);
         if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
-        var view = RequestResponse<DiplomaViewModel>.Succeed(DiplomaViewModelMapper.ToViewModel(result.Data!));
-        return Ok(DiplomaResponses.Endpoint(view));
+        return Ok(DiplomaResponses.Endpoint(result));
     }
 }

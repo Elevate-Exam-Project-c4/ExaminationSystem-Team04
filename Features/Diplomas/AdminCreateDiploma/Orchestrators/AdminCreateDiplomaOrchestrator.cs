@@ -4,9 +4,9 @@ using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed record AdminCreateDiplomaOrchestrator(DiplomaRequestDto Data) : IRequest<RequestResponse<DiplomaDto>>;
+public sealed record AdminCreateDiplomaOrchestrator(DiplomaRequestDto Data) : IRequest<RequestResponse<Guid>>;
 
-public sealed class AdminCreateDiplomaOrchestratorHandler : IRequestHandler<AdminCreateDiplomaOrchestrator, RequestResponse<DiplomaDto>>
+public sealed class AdminCreateDiplomaOrchestratorHandler : IRequestHandler<AdminCreateDiplomaOrchestrator, RequestResponse<Guid>>
 {
     private readonly IMediator _mediator;
     public AdminCreateDiplomaOrchestratorHandler(IMediator mediator)
@@ -14,7 +14,7 @@ public sealed class AdminCreateDiplomaOrchestratorHandler : IRequestHandler<Admi
         _mediator = mediator;
     }
 
-    public Task<RequestResponse<DiplomaDto>> Handle(AdminCreateDiplomaOrchestrator request, CancellationToken ct)
+    public Task<RequestResponse<Guid>> Handle(AdminCreateDiplomaOrchestrator request, CancellationToken ct)
     {
         return _mediator.Send(new CreateDiplomaCommand(request.Data), ct);
     }

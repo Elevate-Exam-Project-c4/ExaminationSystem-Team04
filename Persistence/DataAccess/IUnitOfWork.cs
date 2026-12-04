@@ -7,5 +7,6 @@ public interface IUnitOfWork
 {
     Task<int> SaveChangesAsync();
     Task<int> SaveChangesAsync(CancellationToken ct);
-    Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken ct);
+    Task<IDbContextTransaction> BeginTransactionAsync();
+    Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken ct = default);
 }

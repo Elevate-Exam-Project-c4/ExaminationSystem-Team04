@@ -4,9 +4,9 @@ using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed record AdminUpdateDiplomaOrchestrator(Guid Id, DiplomaRequestDto Data) : IRequest<RequestResponse<DiplomaDto>>;
+public sealed record AdminUpdateDiplomaOrchestrator(Guid Id, DiplomaRequestDto Data) : IRequest<RequestResponse<Guid>>;
 
-public sealed class AdminUpdateDiplomaOrchestratorHandler : IRequestHandler<AdminUpdateDiplomaOrchestrator, RequestResponse<DiplomaDto>>
+public sealed class AdminUpdateDiplomaOrchestratorHandler : IRequestHandler<AdminUpdateDiplomaOrchestrator, RequestResponse<Guid>>
 {
     private readonly IMediator _mediator;
     public AdminUpdateDiplomaOrchestratorHandler(IMediator mediator)
@@ -14,7 +14,7 @@ public sealed class AdminUpdateDiplomaOrchestratorHandler : IRequestHandler<Admi
         _mediator = mediator;
     }
 
-    public Task<RequestResponse<DiplomaDto>> Handle(AdminUpdateDiplomaOrchestrator request, CancellationToken ct)
+    public Task<RequestResponse<Guid>> Handle(AdminUpdateDiplomaOrchestrator request, CancellationToken ct)
     {
         return _mediator.Send(new UpdateDiplomaCommand(request.Id, request.Data), ct);
     }
