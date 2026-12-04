@@ -20,40 +20,36 @@ namespace exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators
         }
 
         public async Task<RequestResponse<PaginatedResult<QuestionListDto>>> GetQuestionsAsync(
-            GetQuestionsQuery request)
+            GetQuestionsQuery request, CancellationToken cancellationToken)
         {
-            // 1. Get active questions with their options and quiz usage
+            var query = _questionRepository
+        .GetQueryable()
+        .AsNoTracking()
+        .Where(q => !q.IsDeleted);
 
-            var questions = await _questionRepository
-                .GetQueryable()
-                .Where(q => !q.IsDeleted)
-                .Include(q => q.QuestionOptions)
-                    .ThenInclude(qo => qo.Option)
-                .Include(q => q.QuizQuestions)
-                    .ThenInclude(qq => qq.Quiz)
-                .ToListAsync();
 
-            // 2. Search by question text
-
+            // 2. Apply search in SQL instead of in-memory to improve performance
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
             {
-                questions = questions
-                    .Where(q => q.Text.Contains(
-                        request.SearchTerm,
-                        StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                var searchTerm = request.SearchTerm.Trim();
+
+                query = query.Where(q =>
+                    EF.Functions.Like(q.Text, $"%{searchTerm}%"));
             }
 
             // 3. Get total count before pagination
+            var totalCount = await query.CountAsync(cancellationToken);
 
-            var totalCount = questions.Count;
+            // 4. Calculate pagination offset safely
+            var offset = checked((int)(
+                ((long)request.PageIndex - 1) * request.PageSize));
 
-            // 4. Apply pagination
-
-            var questionDtos = questions
+            // 5. Apply ordering, pagination and projection in SQL
+            var questionDtos = await query
                 .OrderBy(q => q.CreatedAt)
-                .Skip((request.PageIndex - 1) * request.PageSize)
-                .Take(request.PageSize)   
+                .ThenBy(q => q.Id)
+                .Skip(offset)
+                .Take(request.PageSize)
                 .Select(q => new QuestionListDto
                 {
                     Id = q.Id,
@@ -65,9 +61,57 @@ namespace exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators
                         !qq.Quiz.IsDeleted),
 
                     IsConfigured =
-                        QuestionReadiness.IsConfigured(q)
+                        q.QuestionOptions.Count(qo =>
+                            !qo.IsDeleted &&
+                            !qo.Option.IsDeleted) >= 2
+                        &&
+                        q.QuestionOptions
+                            .Where(qo =>
+                                !qo.IsDeleted &&
+                                !qo.Option.IsDeleted)
+                            .Select(qo => qo.OptionId)
+                            .Distinct()
+                            .Count()
+                            ==
+                        q.QuestionOptions.Count(qo =>
+                            !qo.IsDeleted &&
+                            !qo.Option.IsDeleted)
+                        &&
+                        q.QuestionOptions
+                            .Where(qo =>
+                                !qo.IsDeleted &&
+                                !qo.Option.IsDeleted)
+                            .Select(qo => qo.Option.Text.Trim().ToLower())
+                            .Distinct()
+                            .Count()
+                            ==
+                        q.QuestionOptions.Count(qo =>
+                            !qo.IsDeleted &&
+                            !qo.Option.IsDeleted)
+                        &&
+                        q.QuestionOptions.Count(qo =>
+                            !qo.IsDeleted &&
+                            !qo.Option.IsDeleted &&
+                            qo.IsCorrect) == 1
+                        &&
+                        q.QuestionOptions
+                            .Where(qo =>
+                                !qo.IsDeleted &&
+                                !qo.Option.IsDeleted)
+                            .Select(qo => qo.OrderIndex)
+                            .Distinct()
+                            .Count()
+                            ==
+                        q.QuestionOptions.Count(qo =>
+                            !qo.IsDeleted &&
+                            !qo.Option.IsDeleted)
+                        &&
+                        !q.QuestionOptions.Any(qo =>
+                            !qo.IsDeleted &&
+                            !qo.Option.IsDeleted &&
+                            qo.OrderIndex < 0)
                 })
-                .ToList();
+                .ToListAsync(cancellationToken);
 
             // 5. Create paginated result
 

@@ -15,7 +15,7 @@ namespace exam_system.Features.Quizzes.AdminManageQuestions.Handlers
         }
         public async Task<RequestResponse<QuestionDetailsDto>> Handle(GetQuestionByIdQuery request, CancellationToken cancellationToken)
         {
-            return await _orchestrator.GetQuestionByIdAsync(request);
+            return await _orchestrator.GetQuestionByIdAsync(request, cancellationToken);
         }
     }
 }

@@ -21,7 +21,7 @@ namespace exam_system.Features.Quizzes.AdminManageQuestions.Handlers
             GetQuestionsQuery request,
             CancellationToken cancellationToken)
         {
-            return await _orchestrator.GetQuestionsAsync(request);
+            return await _orchestrator.GetQuestionsAsync(request, cancellationToken);
         }
     }
 }

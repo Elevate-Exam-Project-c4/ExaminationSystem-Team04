@@ -1,3 +1,4 @@
+using exam_system.Common.Behaviors;
 using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
 using exam_system.Persistence;
 using exam_system.Persistence.Context;
@@ -20,6 +21,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 builder.Services.AddPersistenceServices();
+builder.Services.AddTransient(
+    typeof(IPipelineBehavior<,>),
+    typeof(ValidationBehavior<,>));
 //orchestration
 builder.Services.AddScoped<CreateQuestionOrchestrator>();
 builder.Services.AddScoped<GetQuestionsOrchestrator>();
