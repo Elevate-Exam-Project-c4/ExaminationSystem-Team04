@@ -1,4 +1,3 @@
-using exam_system.Common.User;
 using exam_system.Persistence.DataAccess;
 
 namespace exam_system.Persistence;
@@ -10,7 +9,6 @@ public static class DependencyInjection
         services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDiplomaRepository, DiplomaRepository>();
-        services.AddScoped<IUserContext, UserContext>();
         services.AddHttpContextAccessor();
         return services;
     }

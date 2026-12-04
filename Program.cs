@@ -10,7 +10,6 @@ using exam_system.Features.Diplomas;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using exam_system.Features.Shared;
-using exam_system.Common.Behaviors;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -48,15 +47,11 @@ builder.Services.AddAuthentication("Unconfigured")
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
-
 // Add MediatR and FluentValidation services
 builder.Services.AddMediatR(Assembly.GetExecutingAssembly());
 builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddPersistenceServices();
-
-
 // Add your other services and configurations here
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(

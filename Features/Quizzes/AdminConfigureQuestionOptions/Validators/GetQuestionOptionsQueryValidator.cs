@@ -4,9 +4,9 @@ using FluentValidation;
 
 namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Validators
 {
-    public class GetQuestionOptionsQueryValidator : AbstractValidator<GetQuestionOptionsQuery>
+    public class GetQuestionOptionsOrchestratorValidator : AbstractValidator<GetQuestionOptionsOrchestrator>
     {
-        public GetQuestionOptionsQueryValidator()
+        public GetQuestionOptionsOrchestratorValidator()
         {
             RuleFor(x => x.questionId).NotEmpty()
                 .WithMessage("Question Id Is Required.");
