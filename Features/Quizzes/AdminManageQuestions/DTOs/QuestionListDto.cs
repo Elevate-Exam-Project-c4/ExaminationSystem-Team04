@@ -6,6 +6,9 @@
 
         public string Text { get; set; }
 
-        public string? Explanation { get; set; }
+        public string? Explaination { get; set; }
+        public int UsageCount { get; set; }
+
+        public bool IsConfigured { get; set; }
     }
 }

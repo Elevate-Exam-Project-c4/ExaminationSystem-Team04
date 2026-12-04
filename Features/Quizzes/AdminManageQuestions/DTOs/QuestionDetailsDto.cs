@@ -5,5 +5,11 @@
         public Guid Id { get; set; }
         public string Text { get; set; } 
         public string? Explaination { get; set; }
+        public int UsageCount { get; set; }
+
+        public bool IsConfigured { get; set; }
+
+        public List<QuestionQuizUsageDto> QuizUsages { get; set; }
+            = new List<QuestionQuizUsageDto>();
     }
 }

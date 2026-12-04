@@ -25,6 +25,7 @@ builder.Services.AddScoped<CreateQuestionOrchestrator>();
 builder.Services.AddScoped<GetQuestionsOrchestrator>();
 builder.Services.AddScoped<GetQuestionByIdOrchestrator>();
 builder.Services.AddScoped<DeleteQuestionOrchestrator>();
+builder.Services.AddScoped<UpdateQuestionOrchestrator>();
 // Add your other services and configurations here
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
