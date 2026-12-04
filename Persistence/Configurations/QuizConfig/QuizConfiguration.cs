@@ -80,10 +80,10 @@ namespace exam_system.Persistence.Configurations.QuizConfig
             //       .OnDelete(DeleteBehavior.Restrict);
 
             // Relationship: Quiz (1) to QuizAttempts (Many)
-            builder.HasMany(q => q.QuizAttempts)
-                   .WithOne()
-                   .HasForeignKey(qa => qa.QuizId)
-                   .OnDelete(DeleteBehavior.Restrict);
+        //    builder.HasMany(q => q.QuizAttempts)
+        //           .WithOne()
+        //           .HasForeignKey(qa => qa.QuizId)
+        //           .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

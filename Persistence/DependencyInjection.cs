@@ -7,7 +7,9 @@ public static class DependencyInjection
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services)
     {
         services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
+
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IQuizQuestionRepository, QuizQuestionRepository>();
         return services;
     }
 }
