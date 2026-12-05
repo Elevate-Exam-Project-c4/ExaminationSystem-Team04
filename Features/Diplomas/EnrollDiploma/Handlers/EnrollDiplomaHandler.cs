@@ -1,34 +1,49 @@
+using System.Data;
+using exam_system.Domain.Entities.Enrollments;
 using exam_system.Features.Diplomas.EnrollDiploma.Commands;
-using exam_system.Features.Diplomas.EnrollDiploma.DTOs;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Diplomas.EnrollDiploma.Handlers;
 
-public sealed class EnrollDiplomaHandler : IRequestHandler<EnrollDiplomaCommand, RequestResponse<EnrollmentResult>>
+public sealed class EnrollDiplomaHandler : IRequestHandler<EnrollDiplomaCommand, RequestResponse<int>>
 {
-    private readonly IDiplomaRepository _repository;
+    private readonly IDiplomaRepository _diplomas;
+    private readonly IGenericRepository<Enrollment, int> _enrollments;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public EnrollDiplomaHandler(IDiplomaRepository repository)
+    public EnrollDiplomaHandler(IDiplomaRepository diplomas, IGenericRepository<Enrollment, int> enrollments, IUnitOfWork unitOfWork)
     {
-        _repository = repository;
+        _diplomas = diplomas;
+        _enrollments = enrollments;
+        _unitOfWork = unitOfWork;
     }
 
-    public async Task<RequestResponse<EnrollmentResult>> Handle(EnrollDiplomaCommand request, CancellationToken ct)
+    public async Task<RequestResponse<int>> Handle(EnrollDiplomaCommand request, CancellationToken ct)
     {
+        await using var transaction = await _unitOfWork.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await _diplomas.IsVisibleToStudentsAsync(request.DiplomaId, ct))
+            return RequestResponse<int>.Failure(ErrorCode.DiplomaNotFound);
+
+        var exists = await _enrollments.GetAll().AnyAsync(e =>
+            e.StudentId == request.StudentId && e.DiplomaId == request.DiplomaId, ct);
+        if (exists)
+            return RequestResponse<int>.Failure(ErrorCode.AlreadyEnrolled);
+
         var now = DateTime.UtcNow;
-        var result = await _repository.EnrollStudentAsync(request.DiplomaId, request.StudentId, now, ct);
-        switch (result)
+        var enrollment = new Enrollment
         {
-            case DiplomaEnrollmentResult.Created:
-                return RequestResponse<EnrollmentResult>.Succeed(new EnrollmentResult(request.DiplomaId, now));
-            case DiplomaEnrollmentResult.DiplomaNotFound:
-                return RequestResponse<EnrollmentResult>.Failure(ErrorCode.DiplomaNotFound);
-            case DiplomaEnrollmentResult.AlreadyEnrolled:
-                return RequestResponse<EnrollmentResult>.Failure(ErrorCode.AlreadyEnrolled);
-            default:
-                throw new InvalidOperationException("Unexpected enrollment result.");
-        }
+            StudentId = request.StudentId,
+            DiplomaId = request.DiplomaId,
+            EnrolledAt = now,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+        await _enrollments.AddAsync(enrollment, ct);
+        await _unitOfWork.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return RequestResponse<int>.Succeed(enrollment.Id);
     }
 }

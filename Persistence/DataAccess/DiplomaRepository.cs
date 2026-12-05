@@ -4,7 +4,6 @@ using exam_system.Features.Diplomas.DTOs;
 using exam_system.Features.Shared;
 using exam_system.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
-using System.Data;
 
 namespace exam_system.Persistence.DataAccess;
 
@@ -22,25 +21,6 @@ public sealed class DiplomaRepository : GenericRepository<Diploma, Guid>, IDiplo
         return _db.Diplomas.AsNoTracking()
             .Where(d => !d.IsDeleted && (!studentOnly || _db.Quizzes.Any(q =>
                 q.DiplomaId == d.Id && !q.IsDeleted && q.Status == QuizStatus.published)));
-    }
-
-    public async Task<DiplomaEnrollmentResult> EnrollStudentAsync(Guid diplomaId, Guid studentId, DateTime enrolledAt, CancellationToken ct)
-    {
-        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-        if (!await IsVisibleToStudentsAsync(diplomaId, ct))
-            return DiplomaEnrollmentResult.DiplomaNotFound;
-
-        if (await _db.Enrollments.AnyAsync(e => e.StudentId == studentId && e.DiplomaId == diplomaId, ct))
-            return DiplomaEnrollmentResult.AlreadyEnrolled;
-
-        _db.Enrollments.Add(new Domain.Entities.Enrollments.Enrollment
-        {
-            StudentId = studentId, DiplomaId = diplomaId, EnrolledAt = enrolledAt,
-            CreatedAt = enrolledAt, UpdatedAt = enrolledAt
-        });
-        await _db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
-        return DiplomaEnrollmentResult.Created;
     }
 
     public Task<Diploma?> GetActiveForUpdateAsync(Guid id, CancellationToken ct)
