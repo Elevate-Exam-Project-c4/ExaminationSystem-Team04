@@ -16,9 +16,13 @@ namespace exam_system.Features.Analytics.GetQuizPerformanceAnalytics.Validators
                 .NotEmpty().
                 WithMessage("EndDate is required.");
 
-            RuleFor(x=>x)
-                .Must(x=>x.StartDate <= x.EndDate)
-                 .WithMessage("StartDate must be before or equal to EndDate.");
+            RuleFor(x => x.EndDate)
+       .Must(x => x.Date < DateTime.MaxValue.Date)
+       .WithMessage("End date is outside the supported range.");
+
+            RuleFor(x => x)
+                .Must(x => x.StartDate.Date <= x.EndDate.Date)   
+                .WithMessage("StartDate must be before or equal to EndDate.");
         }
     }
 }

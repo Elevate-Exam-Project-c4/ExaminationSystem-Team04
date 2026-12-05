@@ -17,9 +17,16 @@ namespace exam_system.Features.Analytics.GetQuizPerformanceAnalytics.Controllers
         public async Task<ActionResult<EndpointResponse<AdminAnalyticsViewModel>>> GetAnalytics(
         [FromQuery] DateTime startDate,
         [FromQuery] DateTime endDate,
-        [FromQuery] Guid? diplomaId)
+        [FromQuery] Guid? diplomaId , CancellationToken ct)
         {
-            var result = await mediator.Send(new GetAdminAnalyticsQuery(diplomaId, startDate, endDate));
+            var result = await mediator.Send(new GetAdminAnalyticsQuery(diplomaId, startDate, endDate), ct );
+
+            if(!result.Success || result.Data is null)
+            {
+                return EndpointResponse<AdminAnalyticsViewModel>.Fail(400);
+
+            }
+
 
             var response = new AdminAnalyticsViewModel
             {
@@ -41,6 +48,8 @@ namespace exam_system.Features.Analytics.GetQuizPerformanceAnalytics.Controllers
                   })
                   .ToList()
                     };
+
+            
 
 
             return EndpointResponse<AdminAnalyticsViewModel>.OK(response,200);

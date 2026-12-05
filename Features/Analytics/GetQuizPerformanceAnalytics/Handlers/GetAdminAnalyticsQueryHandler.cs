@@ -24,9 +24,13 @@ public class GetAdminAnalyticsQueryHandler(IGenericRepository<QuizAttempt, Guid>
             return RequestResponse<AdminAnalyticsDTO>.OK(cached, 200);
         }
 
+        var attempts = repository.GetAll()
+                       .Where(a => !a.IsDeleted);
+
         // SubmittedAt
-        var finalizedQuery = repository.GetAll()
-            .Where(x => x.Status == QuizAttemptStatus.Submitted
+        var finalizedQuery = attempts
+            .Where(x => (x.Status == QuizAttemptStatus.Submitted 
+                     || x.Status == QuizAttemptStatus.TimeOut)
                      && x.SubmittedAt >= start
                      && x.SubmittedAt < endExclusive);
 
@@ -48,7 +52,7 @@ public class GetAdminAnalyticsQueryHandler(IGenericRepository<QuizAttempt, Guid>
             .ToListAsync(cancellationToken);
 
         //  AttemptStartDate
-        var dailyQuery = repository.GetAll()
+        var dailyQuery = attempts
             .Where(x => x.AttemptStartDate >= start
                      && x.AttemptStartDate < endExclusive);
 
