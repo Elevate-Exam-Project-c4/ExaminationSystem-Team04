@@ -3,7 +3,10 @@
     public enum QuizStatus
     {
         draft,
-        published
+        published,
+        Ok,
+        NotFound,
+        Conflict
 
     }
 }
