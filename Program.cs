@@ -42,9 +42,17 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
         });
     };
 });
-// Enable these registrations when the real authentication scheme is ready.
-builder.Services.AddAuthentication("Unconfigured")
-    .AddScheme<AuthenticationSchemeOptions, UnconfiguredAuthenticationHandler>("Unconfigured", _ => { });
+// The development-only scheme must be explicitly enabled and is never registered outside Development.
+if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("EnableDevelopmentStudentAuth"))
+{
+    builder.Services.AddAuthentication("DevelopmentStudent")
+        .AddScheme<AuthenticationSchemeOptions, DevelopmentStudentAuthenticationHandler>("DevelopmentStudent", _ => { });
+}
+else
+{
+    builder.Services.AddAuthentication("Unconfigured")
+        .AddScheme<AuthenticationSchemeOptions, UnconfiguredAuthenticationHandler>("Unconfigured", _ => { });
+}
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

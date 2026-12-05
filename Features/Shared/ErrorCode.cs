@@ -5,5 +5,6 @@ public enum ErrorCode
     None = 0,
     ValidationError = 1000,
     DiplomaNotFound = 2001,
-    DiplomaHasActiveEnrollments = 2002
+    DiplomaHasActiveEnrollments = 2002,
+    AlreadyEnrolled = 2003
 }
