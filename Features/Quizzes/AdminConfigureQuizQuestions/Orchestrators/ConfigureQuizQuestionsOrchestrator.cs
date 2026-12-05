@@ -84,7 +84,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators
                         .Fail(400);
                 }
 
-                // 5. Get ALL existing assignments,
+                // 5. Get all existing assignments,
                 // including soft-deleted assignments.
                 var existingLinks =
                     await _repository.GetAllQuizQuestionsAsync(
@@ -163,32 +163,22 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators
 
                 await _unitOfWork.SaveChangesAsync();
 
-                // 9. Retrieve updated assignments with question details.
-                var updatedLinks =
-                    await _repository.GetActiveQuizQuestionsWithDetailsAsync(
-                        quizId,
-                        cancellationToken);
-
-                // 10. Calculate publication readiness.
-                var isReady = IsReadyForPublication(updatedLinks);
-
-                // 11. Prepare response.
+                // 9. Prepare the configuration response.
+                // Readiness is calculated separately by EXAM-16.
                 var response = new ConfigureQuizQuestionsResponseDto
                 {
                     QuizId = quizId,
 
-                    Questions = updatedLinks
+                    Questions = questions
                         .Select(x => new ConfigureQuizQuestionDto
                         {
                             QuestionId = x.QuestionId,
                             OrderIndex = x.OrderIndex
                         })
-                        .ToList(),
-
-                    IsReadyForPublication = isReady
+                        .ToList()
                 };
 
-                // 12. Commit all changes.
+                // 10. Commit all changes.
                 await transaction.CommitAsync(cancellationToken);
 
                 return RequestResponse<ConfigureQuizQuestionsResponseDto>
@@ -199,21 +189,6 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators
                 await transaction.RollbackAsync(CancellationToken.None);
                 throw;
             }
-        }
-
-        private static bool IsReadyForPublication(
-            List<QuizQuestion> quizQuestions)
-        {
-            if (quizQuestions.Count == 0)
-                return false;
-
-            return quizQuestions.All(x =>
-                x.Question != null &&
-                !x.Question.IsDeleted &&
-                x.Question.QuestionOptions != null &&
-                x.Question.QuestionOptions.Count >= 2 &&
-                x.Question.QuestionOptions.Count(
-                    option => option.IsCorrect) == 1);
         }
     }
 }

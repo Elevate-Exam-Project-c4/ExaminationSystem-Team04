@@ -44,9 +44,12 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Validators
         }
 
         private static bool HaveUniqueQuestionIds(
-            List<DTOs.ConfigureQuizQuestionDto>? questions)
+    List<DTOs.ConfigureQuizQuestionDto>? questions)
         {
-            return questions!
+            if (questions is null || questions.Any(x => x is null))
+                return false;
+
+            return questions
                 .Select(x => x.QuestionId)
                 .Distinct()
                 .Count() == questions.Count;
@@ -55,7 +58,10 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Validators
         private static bool HaveUniqueOrderIndexes(
             List<DTOs.ConfigureQuizQuestionDto>? questions)
         {
-            return questions!
+            if (questions is null || questions.Any(x => x is null))
+                return false;
+
+            return questions
                 .Select(x => x.OrderIndex)
                 .Distinct()
                 .Count() == questions.Count;
