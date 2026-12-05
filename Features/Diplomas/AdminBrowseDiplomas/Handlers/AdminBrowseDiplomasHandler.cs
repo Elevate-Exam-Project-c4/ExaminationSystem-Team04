@@ -19,3 +19,4 @@ public sealed class AdminBrowseDiplomasHandler : IRequestHandler<AdminBrowseDipl
         return RequestResponse<List<DiplomaDto>>.Succeed(data);
     }
 }
+
