@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Validators
 {
-    public class GetQuestionOptionsOrchestratorValidator : AbstractValidator<GetQuestionOptionsOrchestrator>
+    public class GetQuestionOptionsOrchestratorValidator : AbstractValidator<GetQuestionOptionsQuery>
     {
         public GetQuestionOptionsOrchestratorValidator()
         {
