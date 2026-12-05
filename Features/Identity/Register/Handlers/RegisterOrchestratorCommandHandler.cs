@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Exceptions;
+using exam_system.Common.Exceptions;
 using exam_system.Common.Interfaces.SendOTPInterfaces;
 using exam_system.Common.Settings;
 using exam_system.Features.Identity.Register.Commands;
@@ -33,48 +33,54 @@ namespace exam_system.Features.Identity.Register.Handlers
         }
         public async Task<RequestResponse<RegisteredUserResult>> Handle(RegisterOrchestratorCommand request, CancellationToken cancellationToken)
         {
-            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            Guid UserId;
+            IssuedOtpDto issuedOtp;
 
-            // 1. Create User
-            var registerCommand = new RegisterCommand(
-                request.FullName,
-                request.Email,
-                request.Password
-            );
-
-            var registerResponce = await _mediator.Send(
-                registerCommand,
-                cancellationToken
-            );
-
-            if (!registerResponce.Success)
+            // Use the shared master transaction contract; dispose before sending email.
+            await using (var transaction = await _unitOfWork.BeginTransactionAsync(
+                System.Data.IsolationLevel.ReadCommitted, cancellationToken))
             {
-                await _unitOfWork.RollbackAsync(CancellationToken.None);
-                return RequestResponse<RegisteredUserResult>.Fail
-                    (
-                      registerResponce.StatusCode,
-                      registerResponce.Errors
-                    );
-            }           
-
-            var UserId = registerResponce.Data;
-
-            // Step2: Send Otp
-            var normalizedEmail = request.Email.Trim();
-            var OtpResponse = await _mediator.Send(new SendOtpCommand(UserId, normalizedEmail) , cancellationToken);
-
-            if (!OtpResponse.Success)
-            {
-                await _unitOfWork.RollbackAsync(CancellationToken.None);
-                return RequestResponse<RegisteredUserResult>.Fail(
-                    OtpResponse.StatusCode,
-                    OtpResponse.Errors
+                // 1. Create User
+                var registerCommand = new RegisterCommand(
+                    request.FullName,
+                    request.Email,
+                    request.Password
                 );
-            }
-            await _unitOfWork.CommitAsync(cancellationToken);
 
-            // Step 3: Prepare final registration response
-            var issuedOtp = OtpResponse.Data!;
+                var registerResponce = await _mediator.Send(
+                    registerCommand,
+                    cancellationToken
+                );
+
+                if (!registerResponce.Success)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    return RequestResponse<RegisteredUserResult>.Fail
+                        (
+                          registerResponce.StatusCode,
+                          registerResponce.Errors
+                        );
+                }
+
+                UserId = registerResponce.Data;
+
+                // Step2: Send Otp
+                var normalizedEmail = request.Email.Trim();
+                var OtpResponse = await _mediator.Send(new SendOtpCommand(UserId, normalizedEmail) , cancellationToken);
+
+                if (!OtpResponse.Success)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    return RequestResponse<RegisteredUserResult>.Fail(
+                        OtpResponse.StatusCode,
+                        OtpResponse.Errors
+                    );
+                }
+                await transaction.CommitAsync(cancellationToken);
+                issuedOtp = OtpResponse.Data!;
+            }
+
+            // SMTP is deliberately outside the database transaction.
 
             var emailSent = true;
 
