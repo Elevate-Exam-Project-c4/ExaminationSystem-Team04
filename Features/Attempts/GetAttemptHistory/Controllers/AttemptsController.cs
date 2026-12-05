@@ -12,13 +12,13 @@ namespace exam_system.Features.Attempts.GetAttemptHistory.Controllers
     public class AttemptsController(IMediator mediator) : Controller
     {
         [HttpGet]
-        public async Task<IActionResult> GetHistory([FromQuery] ToGetAttemptViewModel vm)
+        public async Task<IActionResult> GetHistory([FromQuery] ToGetAttemptViewModel vm,CancellationToken ct)
         {
-            var result = await mediator.Send(new GetAttemptQuery(vm.PageIndex, vm.PageSize));
+            var result = await mediator.Send(new GetAttemptQuery(vm.PageIndex, vm.PageSize) , ct);
 
-            if (result.Data is null)
+            if (result.Data is null || !result.IsSuccess)
                 return StatusCode(result.StatusCode, EndpointResponse.Fail(result.StatusCode,
-                    "Failed To Load The Options", result.Errors));
+                    "Failed to load attempt history", result.Errors));
 
 
             var dto = result.Data;
@@ -27,9 +27,9 @@ namespace exam_system.Features.Attempts.GetAttemptHistory.Controllers
             {
                 Items = dto.Items.Select(x => new GetAttemptViewModel
                 {
-                    
+                    AttemptId = x.AttemptId,
                     QuizId = x.QuizId,
-                    TitelQuiz = x.TitelQuiz,
+                    QuizTitleSnapShot = x.QuizTitleSnapShot,
                     DiplomaId = x.DiplomaId,
                     TitelDiploma = x.TitelDiploma,
                     Status = x.Status,

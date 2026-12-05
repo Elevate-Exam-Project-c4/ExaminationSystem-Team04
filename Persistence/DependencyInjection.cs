@@ -11,7 +11,6 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddScoped<IUserContext, UserContext>();
-        services.AddHttpContextAccessor();
         services.AddScoped<IDiplomaRepository, DiplomaRepository>();
         services.AddHttpContextAccessor();
         return services;

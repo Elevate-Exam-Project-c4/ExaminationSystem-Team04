@@ -1,14 +1,11 @@
 ﻿using exam_system.Common.Enums;
 using exam_system.Common.User;
 using exam_system.Domain.Entities.Attempts;
-using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Attempts.GetAttemptHistory.DTOs;
 using exam_system.Features.Attempts.GetAttemptHistory.Queries;
-using exam_system.Features.Quizzes.AdminManageOptions.DTOs;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
 using MediatR;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Attempts.GetAttemptHistory.Handlers;
@@ -27,65 +24,61 @@ public class GetAttemptQueryHandler :
     }
     public async Task<RequestResponse<PaginatedResult<GetAttemptDTO>>> Handle(GetAttemptQuery request, CancellationToken cancellationToken)
     {
-        var userId = userContext.GetCurrentUser()!.Id;
+        var user = userContext.GetCurrentUser();
+        if (user is null)
+            return RequestResponse<PaginatedResult<GetAttemptDTO>>.Fail(401);
+        var userId = user.Id;
 
-        var Basequery =  genericRepository.GetAll()
-                       .Where(x => x.StudentId == userId);
+        var now = DateTime.UtcNow;
 
-        var count =await Basequery.CountAsync(cancellationToken);
+        var baseQuery = genericRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => x.StudentId == userId && !x.IsDeleted);
 
-        var query =await Basequery.
+        var count = await baseQuery.CountAsync(cancellationToken);
 
-                      OrderByDescending(x => x.CreatedAt)
-                     .Skip((request.pageIndex - 1) * request.pageSize)
-                     .Take(request.pageSize)
-                     .Select(x => new GetAttemptDTO
-                     {
+        var offset = checked((int)(((long)request.pageIndex - 1) * request.pageSize));
 
-                         QuizId = x.QuizId,
-                         DiplomaId = x.Quiz.DiplomaId,
-                         TitelDiploma = x.Quiz.Diploma.Title,
-                         TitelQuiz = x.Quiz.Title,
-                         AttemptDeadline = x.AttemptDeadline,
-                         AttemptStartDate = x.AttemptStartDate,
+        var items = await baseQuery
+            .OrderByDescending(x => x.AttemptStartDate)
+            .ThenByDescending(x => x.Id)
+            .Skip(offset)
+            .Take(request.pageSize)
+            .Select(x => new GetAttemptDTO
+            {
+                AttemptId = x.Id,
+                QuizId = x.QuizId,
+                DiplomaId = x.Quiz.DiplomaId,
+                TitelDiploma = x.Quiz.Diploma.Title,
+                QuizTitleSnapShot = x.QuizTitleSnapShot,
+                AttemptStartDate = x.AttemptStartDate,
+                AttemptDeadline = x.AttemptDeadline,
 
+                Status = x.Status,
+                SubmittedAt = x.Status == QuizAttemptStatus.InProgress ? null : x.SubmittedAt,
 
-                         Status = x.Status == QuizAttemptStatus.InProgress &&
-                         x.AttemptDeadline <= DateTime.Now
-                         ? QuizAttemptStatus.TimeOut : x.Status
+                AttemptScore = (x.Status == QuizAttemptStatus.Submitted ||
+                                x.Status == QuizAttemptStatus.TimeOut)
+                    ? (decimal?)x.AttemptScore : null,
 
-                         ,
-                         SubmittedAt = x.SubmittedAt,
+                IsPassed = (x.Status == QuizAttemptStatus.Submitted ||
+                            x.Status == QuizAttemptStatus.TimeOut)
+                    ? (bool?)x.IsPassed : null,
 
+                BestScore = baseQuery
+                    .Where(s => s.QuizId == x.QuizId &&
+                        (s.Status == QuizAttemptStatus.Submitted ||
+                         s.Status == QuizAttemptStatus.TimeOut))
+                    .Max(s => (decimal?)s.AttemptScore),
 
-                         AttemptScore =
-                         (x.IsPassed && x.Status != QuizAttemptStatus.InProgress)
-                         ? x.AttemptScore : null,
-
-                         IsPassed =
-                         (x.IsPassed && x.Status != QuizAttemptStatus.InProgress)
-                         ? x.IsPassed : null,
-
-
-                         BestScore = genericRepository.GetAll()
-                         .Where(s => s.StudentId == userId && s.QuizId == x.QuizId &&
-                              s.Status != QuizAttemptStatus.InProgress
-                            ).Max(x => x.AttemptScore),
-
-
-
-                    CanResume = x.Status == QuizAttemptStatus.InProgress
-                        && x.AttemptDeadline > DateTime.Now
-                        && x.Quiz.EndDate > DateTime.Now
-                     }
-
-                     )
-
-                       .ToListAsync(cancellationToken);
+                CanResume = x.Status == QuizAttemptStatus.InProgress
+                            && x.AttemptDeadline > now
+            })
+            .ToListAsync(cancellationToken);
 
         var response = new PaginatedResult<GetAttemptDTO>
         {
-            Items  = query,
+            Items  = items,
             PageIndex = request.pageIndex,
             PageSize = request.pageSize,
             TotalCount = count,

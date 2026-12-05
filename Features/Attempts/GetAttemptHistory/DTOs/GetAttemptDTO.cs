@@ -4,9 +4,11 @@ namespace exam_system.Features.Attempts.GetAttemptHistory.DTOs;
 
 public class GetAttemptDTO
 {
+    public Guid AttemptId { get; set; }
+
     public Guid QuizId { get; set; }
 
-    public string TitelQuiz { get; set; }
+    public string QuizTitleSnapShot { get; set; }
     public Guid DiplomaId { get; set; }
     public string TitelDiploma { get; set; }
 
