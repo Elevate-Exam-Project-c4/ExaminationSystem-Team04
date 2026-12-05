@@ -7,6 +7,8 @@ using exam_system.Features.Identity.Register.Validators;
 using exam_system.Features.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Identity.Register.Handlers
 {
@@ -35,13 +37,27 @@ namespace exam_system.Features.Identity.Register.Handlers
                 Role = UserRole.Student,
                 AccountStatus = AccountStatus.Pending,
                 EmailConfirmed = false,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
             };
 
             // 4. Create The User And hash The Password
 
-            var result = await _userManager.CreateAsync(user, request.Password);
+            IdentityResult result;
+            try
+            {
+                result = await _userManager.CreateAsync(user, request.Password);
+            }
+            catch (DbUpdateException ex) when (
+                ex.InnerException is SqlException
+                { Number: 2601 or 2627 } sql &&
+                (sql.Message.Contains("EmailIndex", StringComparison.OrdinalIgnoreCase) ||
+                 sql.Message.Contains("UserNameIndex", StringComparison.OrdinalIgnoreCase)))
+            {
+                return EmailAlreadyRegistered();
+            }
 
-            if(!result.Succeeded)
+            if (!result.Succeeded)
             {
                 // Handle duplicate Email OR UserName
                 if(result.Errors.Any(e => 

@@ -23,7 +23,9 @@ namespace exam_system.Features.Identity.Register.Validators
                 .NotEmpty()
                 .WithMessage("Email is required.")
                 .EmailAddress()
-                .WithMessage("Invalid email address.");
+                .WithMessage("Invalid email address.")
+                .MaximumLength(256)
+                .WithMessage("Email must not exceed 256 characters.");
 
             // Password
             RuleFor(x => x.Password)

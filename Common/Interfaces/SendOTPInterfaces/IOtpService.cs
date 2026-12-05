@@ -3,6 +3,6 @@
     public interface IOtpService
     {
         string GenerateOtp();
-        string HashOtp(string otp);
+        string HashOtp(string email, string otp);
     }
 }

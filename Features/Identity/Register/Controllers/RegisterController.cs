@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_system.Features.Identity.Register.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/auth/[controller]")]
     public class RegisterController : ControllerBase
     {
         private readonly IMediator _mediator;

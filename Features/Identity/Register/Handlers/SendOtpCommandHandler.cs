@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 
 namespace exam_system.Features.Identity.Register.Handlers
 {
-    public class SendOtpCommandHandler : IRequestHandler<SendOtpCommand, RequestResponse<bool>>
+    public class SendOtpCommandHandler : IRequestHandler<SendOtpCommand, RequestResponse<IssuedOtpDto>>
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IGenericRepository<OtpCode, int> _otpRepository;
@@ -26,18 +26,16 @@ namespace exam_system.Features.Identity.Register.Handlers
             IGenericRepository<OtpCode, int> otpRepository,
             IUnitOfWork unitOfWork,
             IOtpService otpService,
-            IEmailService emailService,
             IOptions<OtpSettings> otpSettings)
         {
             _userManager = userManager;
             _otpRepository = otpRepository;
             _unitOfWork = unitOfWork;
             _otpService = otpService;
-            _emailService = emailService;
             _otpSettings = otpSettings;
         }
 
-        public async Task<RequestResponse<bool>> Handle(SendOtpCommand request, CancellationToken cancellationToken)
+        public async Task<RequestResponse<IssuedOtpDto>> Handle(SendOtpCommand request, CancellationToken cancellationToken)
         {
             // 1. Find user
             var user = await _userManager.FindByIdAsync(
@@ -45,7 +43,7 @@ namespace exam_system.Features.Identity.Register.Handlers
 
             if (user is null)
             {
-                return RequestResponse<bool>.Fail(
+                return RequestResponse<IssuedOtpDto>.Fail(
                     404,
                     new Dictionary<string, string[]>
                     {
@@ -59,7 +57,7 @@ namespace exam_system.Features.Identity.Register.Handlers
                     request.Email,
                     StringComparison.OrdinalIgnoreCase))
             {
-                return RequestResponse<bool>.Fail(
+                return RequestResponse<IssuedOtpDto>.Fail(
                     400,
                     new Dictionary<string, string[]>
                     {
@@ -70,7 +68,7 @@ namespace exam_system.Features.Identity.Register.Handlers
             var otp = _otpService.GenerateOtp();
 
             // 5. Hash OTP
-            var codeHash = _otpService.HashOtp(otp);
+            var codeHash = _otpService.HashOtp(request.Email , otp);
 
             // 6. Create OTP entity
             var otpCode = new OtpCode
@@ -87,35 +85,13 @@ namespace exam_system.Features.Identity.Register.Handlers
             await _otpRepository.AddAsync(otpCode);
             await _unitOfWork.SaveChangesAsync();
 
-            // 8. Send OTP email
-            try
-            {
-                await _emailService.SendEmailAsync(
-                    user.Email,
-                    "Examination System - Email Verification",
-                    $"""
-                     Hello {user.FullName},
-                     
-                     Your verification code is: {otp}
-                     
-                     This code will expire in 10 minutes.
-                     
-                     If you did not request this code, please ignore this email.
-                     """,
-                    cancellationToken);
+            var issuedOtp = new IssuedOtpDto(
+                user.Email,
+                user.FullName,
+                otp
+            );
 
-                return RequestResponse<bool>.OK(
-                    true,
-                    200);
-            }
-            catch (EmailSendingException)
-            {
-                // OTP is already saved.
-                // User account remains Pending.
-                return RequestResponse<bool>.OK(
-                    false,
-                    200);
-            }
+            return RequestResponse<IssuedOtpDto>.OK(issuedOtp);
         }
     }
 }
