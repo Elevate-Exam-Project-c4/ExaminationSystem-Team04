@@ -1,6 +1,9 @@
 using exam_system.Features.Quizzes.AdminCreateQuiz.Commands;
+using exam_system.Features.Quizzes.AdminDeleteQuiz.Commands;
 using exam_system.Features.Quizzes.AdminGetQuizDetail.DTOs;
 using exam_system.Features.Quizzes.AdminGetQuizDetail.Queries;
+using exam_system.Features.Quizzes.AdminPublishQuiz.Commands;
+using exam_system.Features.Quizzes.AdminUnpublishQuiz.Commands;
 using exam_system.Features.Quizzes.AdminUpdateQuiz.Commands;
 using exam_system.Features.Quizzes.Shared;
 using exam_system.Features.Shared;
@@ -95,6 +98,30 @@ public sealed class QuizSettingsController : ControllerBase
             return StatusCode(result.StatusCode, EndpointResponse.Fail(result.StatusCode, "Failed to update quiz.", result.Errors));
 
         return StatusCode(result.StatusCode, EndpointResponse.OK(result.StatusCode, "Quiz settings updated successfully."));
+    }
+
+    [HttpPost("{quizId:guid}/publish")]
+    public Task<IActionResult> Publish(Guid diplomaId, Guid quizId, CancellationToken cancellationToken) =>
+        SendAction(new PublishQuizCommand(diplomaId, quizId), "Quiz published successfully.", cancellationToken);
+
+    [HttpPost("{quizId:guid}/unpublish")]
+    public Task<IActionResult> Unpublish(Guid diplomaId, Guid quizId, CancellationToken cancellationToken) =>
+        SendAction(new UnpublishQuizCommand(diplomaId, quizId), "Quiz unpublished successfully.", cancellationToken);
+
+    [HttpDelete("{quizId:guid}")]
+    public Task<IActionResult> Delete(Guid diplomaId, Guid quizId, CancellationToken cancellationToken) =>
+        SendAction(new DeleteQuizCommand(diplomaId, quizId), "Quiz deleted successfully.", cancellationToken);
+
+    private async Task<IActionResult> SendAction(
+        IRequest<RequestResponse> command,
+        string successMessage,
+        CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(command, cancellationToken);
+        if (!result.Success)
+            return StatusCode(result.StatusCode, EndpointResponse.Fail(result.StatusCode, "Quiz action failed.", result.Errors));
+
+        return StatusCode(result.StatusCode, EndpointResponse.OK(result.StatusCode, successMessage));
     }
 
     private static IDictionary<string, string[]> ToErrors(FluentValidation.Results.ValidationResult validation) =>

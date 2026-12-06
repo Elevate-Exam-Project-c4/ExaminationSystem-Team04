@@ -63,6 +63,19 @@ public sealed class UpdateQuizHandler : IRequestHandler<UpdateQuizCommand, Reque
             newStart != quiz.StartDate ||
             newEnd != quiz.EndDate;
 
+        var isClosedPublishedQuiz =
+            quiz.Status == exam_system.Common.Enums.QuizStatus.published &&
+            quiz.EndDate <= DateTime.UtcNow &&
+            (newStart != quiz.StartDate || newEnd != quiz.EndDate);
+
+        if (isClosedPublishedQuiz)
+        {
+            return RequestResponse.Fail(409, new Dictionary<string, string[]>
+            {
+                ["Quiz.Closed"] = ["A closed quiz cannot be reopened by changing its entry dates."]
+            });
+        }
+
         if (isLocked && protectedSettingsChanged)
         {
             return RequestResponse.Fail(409, new Dictionary<string, string[]>
