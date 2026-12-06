@@ -24,7 +24,6 @@ public class GetQuizReadinessHandler
         GetQuizReadinessQuery request,
         CancellationToken cancellationToken)
     {
-        // Read only the data required for readiness validation.
         var quiz = await _quizRepository
             .GetQueryable()
             .AsNoTracking()
@@ -75,7 +74,6 @@ public class GetQuizReadinessHandler
             })
             .FirstOrDefaultAsync(cancellationToken);
 
-        // Check if Quiz exists.
         if (quiz == null)
         {
             return RequestResponse<QuizReadinessDto>.Fail(404);
