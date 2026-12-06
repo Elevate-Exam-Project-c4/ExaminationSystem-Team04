@@ -54,6 +54,15 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Controllers
         [HttpPut("{questionId:guid}")]
         public async Task <IActionResult> ReplaceQuestiobOptions(Guid questionId  , [FromBody]ToReplaceQuestionOptionsViewModel Options)
         {
+            if(Options.Options?.Any(x => x== null) == true)
+            {
+                return BadRequest(EndpointResponse.Fail(400,
+                "Each option entry must be provided.",
+                new Dictionary<string, string[]>
+                {
+                    ["Options"] = new[] { "Null option entries are invalid." }
+                }));
+            }
             var optionsDTo = Options.Options?.Select(x => new QuestionOptionConfigurationDTO()
             {
                 IsCorrect = x.IsCorrect ,
