@@ -65,7 +65,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
                     AttemptId = request.AttemptId,
                     OriginalQuestionId = question.QuestionId,
                     QuestionText = question.QuestionText,
-                    Explanation = question.Explaination,
+                    Explanation = question.Explanation,
                     OrderIndex = i,
                     Options = new List<AttemptQuestionOptions>()
                 };

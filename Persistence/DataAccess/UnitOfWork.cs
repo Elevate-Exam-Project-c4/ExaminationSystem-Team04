@@ -25,9 +25,9 @@ public class UnitOfWork : IUnitOfWork
         return _context.SaveChangesAsync(ct);
     }
 
-    public Task<IDbContextTransaction> BeginTransactionAsync()
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
-        return _context.Database.BeginTransactionAsync();
+        return _context.Database.BeginTransactionAsync(cancellationToken);
     }
 
     public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken ct = default)

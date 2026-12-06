@@ -19,6 +19,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
         }
         public  async Task<RequestResponse<bool>> Handle(FinlaizeExpiredAttemptCommand request, CancellationToken cancellationToken)
         {
+            // when finshed exam 22 must reuse it here for score calculations
             var attempt = await genericRepository.GetAll().FirstOrDefaultAsync(x => x.Id == request.attemptId && !x.IsDeleted);
             // attempt doesnot exists
             if(attempt == null )
