@@ -161,6 +161,9 @@ namespace exam_system.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AnswerRevision")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("AnsweredAt")
                         .HasColumnType("datetime2");
 
@@ -473,8 +476,8 @@ namespace exam_system.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(320)
-                        .HasColumnType("nvarchar(320)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<bool>("EmailConfirmed")
                         .ValueGeneratedOnAdd()
@@ -501,8 +504,8 @@ namespace exam_system.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(320)
-                        .HasColumnType("nvarchar(320)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("NormalizedUserName")
                         .HasMaxLength(256)
@@ -936,10 +939,8 @@ namespace exam_system.Migrations
 
             modelBuilder.Entity("exam_system.Domain.Entities.Quizzes.QuizQuestion", b =>
                 {
-                    b.Property<Guid>("QuizId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("QuestionId")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -949,17 +950,25 @@ namespace exam_system.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
+                        .HasColumnType("bit");
 
                     b.Property<int>("OrderIndex")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("QuizId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("QuizId", "QuestionId");
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("QuizId");
 
                     b.HasIndex("QuestionId", "IsDeleted");
 
@@ -967,9 +976,12 @@ namespace exam_system.Migrations
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0");
 
-                    b.ToTable("QuizQuestions", null, t =>
+                    b.HasIndex("QuizId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("QuizQuestion", null, t =>
                         {
-                            t.HasCheckConstraint("CK_QuizQuestions_OrderIndex", "[OrderIndex] >= 0");
+                            t.HasCheckConstraint("CK_QuizQuestion_OrderIndex", "[OrderIndex] >= 0");
                         });
                 });
 

@@ -23,7 +23,7 @@ namespace exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators
             GetQuestionsQuery request, CancellationToken cancellationToken)
         {
             var query = _questionRepository
-        .GetQueryable()
+        .GetAll()
         .AsNoTracking()
         .Where(q => !q.IsDeleted);
 

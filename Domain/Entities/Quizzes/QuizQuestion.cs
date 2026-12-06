@@ -4,16 +4,15 @@ using exam_system.Domain.Entities.Questions;
 
 namespace exam_system.Domain.Entities.Quizzes
 {
-    public class QuizQuestion : ISoftDeletable
+    public class QuizQuestion : BaseEntity<Guid> , ISoftDeletable
     {
         public int OrderIndex { get; set; }
-        public Question Question { get; set; } = null!;
-        public Quiz Quiz { get; set; } = null!;
+        public Question Question {  get; set; }
+        public Quiz Quiz { get; set; }
         public Guid QuestionId {get;set;}
         public Guid QuizId { get;set;}
 
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
+
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
     }

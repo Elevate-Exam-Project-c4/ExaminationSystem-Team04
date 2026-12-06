@@ -60,10 +60,10 @@ namespace exam_system.Persistence.Configurations.AttemptConfiguration
                 .HasForeignKey(x => x.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Quiz)
-                .WithMany(x => x.QuizAttempts)
-                .HasForeignKey(x => x.QuizId)
-                .OnDelete(DeleteBehavior.Restrict);
+            //builder.HasOne(x => x.Quiz)
+            //    .WithMany()
+            //    .HasForeignKey(x => x.QuizId)
+            //    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(x => x.Questions)
                 .WithOne(x => x.Attempt)

@@ -26,7 +26,7 @@ public class GetQuizReadinessHandler
     {
         // Read only the data required for readiness validation.
         var quiz = await _quizRepository
-            .GetQueryable()
+            .GetAll()
             .AsNoTracking()
             .Where(q => q.Id == request.QuizId && !q.IsDeleted)
             .Select(q => new

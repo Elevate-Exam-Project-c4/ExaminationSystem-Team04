@@ -1,8 +1,7 @@
-using exam_system.Common.Interfaces;
 using exam_system.Domain.Common;
+using exam_system.Common.Interfaces;
 using exam_system.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Asn1;
 
 namespace exam_system.Persistence.DataAccess;
 
@@ -17,17 +16,34 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId>
     }
 
     public async Task<T?> GetByIdAsync(TId id)
-        => await _entities.FindAsync(id);
+    {
+        return await _entities.FindAsync(id);
+    }
 
     public Task<List<T>> GetAllAsync()
-        => _entities.ToListAsync();
+    {
+        return _entities.ToListAsync();
+    }
 
     public async Task AddAsync(T entity)
-        => await _entities.AddAsync(entity);
+    {
+        await _entities.AddAsync(entity);
+    }
 
-    public void Update(T entity) => _entities.Update(entity);
+    public async Task AddAsync(T entity, CancellationToken cancellationToken)
+    {
+        await _entities.AddAsync(entity, cancellationToken);
+    }
 
-    public void Delete(T entity) => _entities.Remove(entity);
+    public void Update(T entity)
+    {
+        _entities.Update(entity);
+    }
+
+    public void Delete(T entity)
+    {
+        _entities.Remove(entity);
+    }
 
     public void SoftDelete(T entity)
     {
@@ -38,10 +54,9 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId>
         softDeletable.DeletedAt = DateTime.UtcNow;
         _entities.Update(entity);
     }
-    public IQueryable<T> GetQueryable()
-    {
-        return _entities.AsQueryable();
-    }
 
-  
+    public void Add(T entity) => _entities.Add(entity);
+
+    public IQueryable<T> GetAll() => _entities.AsQueryable();
+    
 }

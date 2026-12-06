@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace exam_system.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class IntialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -422,7 +422,7 @@ namespace exam_system.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     StudentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     QuizId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    QuizId1 = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     AttemptStartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     AttemptDeadline = table.Column<DateTime>(type: "datetime2", nullable: false),
                     NavigationVersion = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
@@ -435,6 +435,7 @@ namespace exam_system.Migrations
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ApplicationUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -458,36 +459,49 @@ namespace exam_system.Migrations
                         principalTable: "Quizzes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_QuizAttempts_Quizzes_QuizId1",
+                        column: x => x.QuizId1,
+                        principalTable: "Quizzes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "QuizQuestions",
+                name: "QuizQuestion",
                 columns: table => new
                 {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrderIndex = table.Column<int>(type: "int", nullable: false),
+                    QuizId1 = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     QuestionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     QuizId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    OrderIndex = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_QuizQuestions", x => new { x.QuizId, x.QuestionId });
-                    table.CheckConstraint("CK_QuizQuestions_OrderIndex", "[OrderIndex] >= 0");
+                    table.PrimaryKey("PK_QuizQuestion", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_QuizQuestions_Questions_QuestionId",
+                        name: "FK_QuizQuestion_Questions_QuestionId",
                         column: x => x.QuestionId,
                         principalTable: "Questions",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_QuizQuestions_Quizzes_QuizId",
+                        name: "FK_QuizQuestion_Quizzes_QuizId",
                         column: x => x.QuizId,
                         principalTable: "Quizzes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_QuizQuestion_Quizzes_QuizId1",
+                        column: x => x.QuizId1,
+                        principalTable: "Quizzes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -747,6 +761,11 @@ namespace exam_system.Migrations
                 column: "QuizId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_QuizAttempts_QuizId1",
+                table: "QuizAttempts",
+                column: "QuizId1");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_QuizAttempts_StudentId",
                 table: "QuizAttempts",
                 column: "StudentId");
@@ -757,16 +776,19 @@ namespace exam_system.Migrations
                 columns: new[] { "StudentId", "QuizId" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_QuizQuestions_QuestionId_IsDeleted",
-                table: "QuizQuestions",
-                columns: new[] { "QuestionId", "IsDeleted" });
+                name: "IX_QuizQuestion_QuestionId",
+                table: "QuizQuestion",
+                column: "QuestionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_QuizQuestions_QuizId_OrderIndex",
-                table: "QuizQuestions",
-                columns: new[] { "QuizId", "OrderIndex" },
-                unique: true,
-                filter: "[IsDeleted] = 0");
+                name: "IX_QuizQuestion_QuizId",
+                table: "QuizQuestion",
+                column: "QuizId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QuizQuestion_QuizId1",
+                table: "QuizQuestion",
+                column: "QuizId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Quizzes_DiplomaId",
@@ -821,7 +843,7 @@ namespace exam_system.Migrations
                 name: "QuestionOptions");
 
             migrationBuilder.DropTable(
-                name: "QuizQuestions");
+                name: "QuizQuestion");
 
             migrationBuilder.DropTable(
                 name: "RefreshTokens");

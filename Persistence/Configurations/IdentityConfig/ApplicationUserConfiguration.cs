@@ -24,12 +24,12 @@ namespace exam_system.Persistence.Configurations.IdentityConfig
                 .IsRequired();
 
             builder.Property(u => u.Email)
-                .HasColumnType("nvarchar(320)")
-                .HasMaxLength(320)
+                .HasColumnType("nvarchar(256)")
+                .HasMaxLength(256)
                 .IsRequired();
 
             builder.Property(u => u.NormalizedEmail)
-                .HasMaxLength(320);
+                .HasMaxLength(256);
 
             builder.HasIndex(u => u.NormalizedEmail)
                 .IsUnique()

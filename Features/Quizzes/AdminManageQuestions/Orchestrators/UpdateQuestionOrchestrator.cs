@@ -26,7 +26,7 @@ namespace exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators
             // 1. Get the Question with its related Quizzes and Attempts
 
             var question = await _questionRepository
-                .GetQueryable()
+                .GetAll()
                 .Include(q => q.QuizQuestions)
                     .ThenInclude(qq => qq.Quiz)
                         .ThenInclude(quiz => quiz.QuizAttempts)
