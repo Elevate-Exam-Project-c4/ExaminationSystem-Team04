@@ -1,8 +1,7 @@
-using exam_system.Persistence.Context;
 using System.Data;
+using exam_system.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-
 
 namespace exam_system.Persistence.DataAccess;
 
@@ -15,23 +14,24 @@ public class UnitOfWork : IUnitOfWork
         _context = context;
     }
 
-    public Task<int> SaveChangesAsync()
-    {
-        return _context.SaveChangesAsync();
-    }
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        => _context.SaveChangesAsync(cancellationToken);
 
-    public Task<int> SaveChangesAsync(CancellationToken ct)
-    {
-        return _context.SaveChangesAsync(ct);
-    }
+    public Task<IDbContextTransaction> BeginTransactionAsync(
+        IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
+        CancellationToken cancellationToken = default)
+        => _context.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
 
-    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
+    public async Task<T> ExecuteInTransactionAsync<T>(
+        Func<CancellationToken, Task<T>> operation,
+        CancellationToken cancellationToken = default)
     {
-        return _context.Database.BeginTransactionAsync(cancellationToken);
-    }
+        await using var transaction = await _context.Database.BeginTransactionAsync(
+            IsolationLevel.Serializable,
+            cancellationToken);
 
-    public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken ct = default)
-    {
-        return _context.Database.BeginTransactionAsync(isolationLevel, ct);
+        var result = await operation(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
     }
 }
