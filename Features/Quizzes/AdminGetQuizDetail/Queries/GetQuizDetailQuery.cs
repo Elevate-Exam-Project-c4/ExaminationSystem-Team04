@@ -1,9 +1,8 @@
-﻿using exam_system.Features.Shared;
-using exam_system.Features.Shared.QuizSettingsRequest;
+﻿using exam_system.Features.Quizzes.AdminGetQuizDetail.DTOs;
+using exam_system.Features.Shared;
 using MediatR;
 
-namespace exam_system.Features.Quizzes.AdminGetQuizDetail.Queries
-{
-    public record GetQuizDetailQuery(Guid DiplomaId, Guid QuizId) : IRequest<QuizResult<QuizResponse>>;    
-    
-}
+namespace exam_system.Features.Quizzes.AdminGetQuizDetail.Queries;
+
+public sealed record GetQuizDetailQuery(Guid DiplomaId, Guid QuizId)
+    : IRequest<RequestResponse<QuizSettingsDto>>;

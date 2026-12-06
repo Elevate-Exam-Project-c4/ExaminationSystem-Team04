@@ -41,6 +41,7 @@ namespace exam_system.Persistence.Configurations.QuizConfig
             builder.Property(q => q.PassScore)
                    .HasPrecision(5, 2)
                    .HasDefaultValue(60.00m)
+                   .HasSentinel(60.00m)
                    .IsRequired();
 
             builder.Property(q => q.MaxAttempts)

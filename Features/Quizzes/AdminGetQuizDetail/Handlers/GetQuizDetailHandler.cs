@@ -1,29 +1,65 @@
-﻿using exam_system.Features.Quizzes.AdminGetQuizDetail.Queries;
+﻿using exam_system.Domain.Entities.Quizzes;
+using exam_system.Features.Diplomas.Queries;
+using exam_system.Features.Quizzes.AdminGetQuizDetail.DTOs;
+using exam_system.Features.Quizzes.AdminGetQuizDetail.Queries;
 using exam_system.Features.Shared;
-using exam_system.Features.Shared.QuizSettingsRequest;
-using exam_system.Persistence.Context;
-using Microsoft.EntityFrameworkCore;
+using exam_system.Persistence.DataAccess;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
-namespace exam_system.Features.Quizzes.AdminGetQuizDetail.Handlers
+namespace exam_system.Features.Quizzes.AdminGetQuizDetail.Handlers;
+
+public sealed class GetQuizDetailHandler : IRequestHandler<GetQuizDetailQuery, RequestResponse<QuizSettingsDto>>
 {
-    public class GetQuizDetailHandler : IRequestHandler<GetQuizDetailQuery, QuizResult<QuizResponse>>
+    private readonly ISender _sender;
+    private readonly IGenericRepository<Quiz, Guid> _quizRepository;
+
+    public GetQuizDetailHandler(ISender sender, IGenericRepository<Quiz, Guid> quizRepository)
     {
-        private readonly AppDbContext _dbContext;
-        public GetQuizDetailHandler(AppDbContext dbcontext) => _dbContext = dbcontext;
+        _sender = sender;
+        _quizRepository = quizRepository;
+    }
 
-        public async Task<QuizResult<QuizResponse>> Handle(GetQuizDetailQuery query, CancellationToken cancel)
+    public async Task<RequestResponse<QuizSettingsDto>> Handle(GetQuizDetailQuery query, CancellationToken cancellationToken)
+    {
+        var diplomaExists = await _sender.Send(new GetActiveDiplomaQuery(query.DiplomaId), cancellationToken);
+        if (!diplomaExists)
         {
-            if (!await _dbContext.Diplomas.AnyAsync(d => d.Id == query.DiplomaId && !d.IsDeleted, cancel))
-                return QuizResult<QuizResponse>.NotFound("Diploma not found.");
-
-            var quiz = await _dbContext.Quizzes.AsNoTracking().FirstOrDefaultAsync(
-                x => x.Id == query.QuizId && x.DiplomaId == query.DiplomaId && !x.IsDeleted, cancel);
-            if (quiz is null)
-                return QuizResult<QuizResponse>.NotFound("Quiz not found.");
-
-            var isLocked = await _dbContext.QuizAttempts.IgnoreQueryFilters().AnyAsync(a => a.QuizId == quiz.Id, cancel);
-            return QuizResult<QuizResponse>.Ok(QuizResponse.FromQuiz(quiz, isLocked));
+            return RequestResponse<QuizSettingsDto>.Fail(404, new Dictionary<string, string[]>
+            {
+                ["Diploma"] = ["Diploma not found."]
+            });
         }
+
+        var settings = await _quizRepository.GetAll()
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(quiz => quiz.Id == query.QuizId && quiz.DiplomaId == query.DiplomaId &&
+                !quiz.IsDeleted && !quiz.Diploma.IsDeleted)
+            .Select(quiz => new QuizSettingsDto(
+                quiz.Id,
+                quiz.DiplomaId,
+                quiz.Title,
+                quiz.Instructions,
+                quiz.StartDate,
+                quiz.EndDate,
+                quiz.DurationMintues,
+                quiz.PassScore,
+                quiz.MaxAttempts,
+                quiz.Status,
+                quiz.QuizAttempts.Any(),
+                quiz.CreatedAt,
+                quiz.UpdatedAt))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (settings is null)
+        {
+            return RequestResponse<QuizSettingsDto>.Fail(404, new Dictionary<string, string[]>
+            {
+                ["Quiz"] = ["Quiz not found."]
+            });
+        }
+
+        return RequestResponse<QuizSettingsDto>.OK(settings);
     }
 }
