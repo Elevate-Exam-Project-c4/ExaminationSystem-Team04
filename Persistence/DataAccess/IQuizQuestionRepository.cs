@@ -1,37 +1,19 @@
-﻿using exam_system.Domain.Entities.Questions;
-using exam_system.Domain.Entities.Quizzes;
+﻿using exam_system.Domain.Entities.Quizzes;
+using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.DTOs;
 
-namespace exam_system.Persistence.DataAccess
+namespace exam_system.Persistence.DataAccess;
+
+public interface IQuizQuestionRepository
 {
-    public interface IQuizQuestionRepository
-    {
-        Task<Quiz?> GetQuizForUpdateAsync(
-            Guid quizId,
-            CancellationToken cancellationToken);
+    Task<Quiz?> GetQuizForConfigurationAsync(Guid quizId, CancellationToken cancellationToken);
 
-        Task<bool> HasAnyAttemptsAsync(
-            Guid quizId,
-            CancellationToken cancellationToken);
+    Task<bool> HasAnyAttemptsAsync(Guid quizId, CancellationToken cancellationToken);
 
-        Task<List<Question>> GetActiveQuestionsByIdsAsync(
-            List<Guid> questionIds,
-            CancellationToken cancellationToken);
+    Task<int> CountActiveQuestionsByIdsAsync(List<Guid> questionIds, CancellationToken cancellationToken);
 
-        Task<List<QuizQuestion>> GetActiveQuizQuestionsAsync(
-            Guid quizId,
-            CancellationToken cancellationToken);
+    Task<List<QuizQuestion>> GetQuizQuestionLinksAsync(Guid quizId, CancellationToken cancellationToken);
 
-        void UpdateQuizQuestions(
-            IEnumerable<QuizQuestion> quizQuestions);
+    Task AddQuizQuestionLinksAsync(List<QuizQuestion> links, CancellationToken cancellationToken);
 
-        void AddQuizQuestions(
-            IEnumerable<QuizQuestion> quizQuestions);
-
-        Task<List<QuizQuestion>> GetActiveQuizQuestionsWithDetailsAsync(
-            Guid quizId,
-            CancellationToken cancellationToken);
-        Task<List<QuizQuestion>> GetAllQuizQuestionsAsync(
-    Guid quizId,
-    CancellationToken cancellationToken);
-    }
+    Task<List<ConfigureQuizQuestionDto>> GetQuizQuestionMembershipAsync(Guid quizId, CancellationToken cancellationToken);
 }
