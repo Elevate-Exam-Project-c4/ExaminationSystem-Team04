@@ -16,6 +16,7 @@ namespace exam_system.Domain.Entities.Attempts
         public AttemptQuestion AttemptQuestion { get; set; } = null!;
 
         public AttemptQuestionOptions? SelectedOption { get; set; }
+        public int AnswerRevision { get; set; }
 
 
 

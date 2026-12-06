@@ -161,6 +161,9 @@ namespace exam_system.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AnswerRevision")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("AnsweredAt")
                         .HasColumnType("datetime2");
 

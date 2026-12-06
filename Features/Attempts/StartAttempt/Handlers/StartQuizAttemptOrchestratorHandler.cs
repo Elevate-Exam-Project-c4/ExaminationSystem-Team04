@@ -40,7 +40,13 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
           
             // check active attempts.
             var activeAttemptsResponse = await mediator.Send(new GetStudentActiveAttemptQuery(request.studentId));
-            if (activeAttemptsResponse.Success && activeAttemptsResponse.Data != null)
+            if (!activeAttemptsResponse.Success)
+            {
+                return RequestResponse<Guid>.Fail(
+                    activeAttemptsResponse.StatusCode,
+                    activeAttemptsResponse.Errors);
+            }
+            if (activeAttemptsResponse.Data != null)
             {
                 var activeAttemptData = activeAttemptsResponse.Data;
                 // 1) if have active attempts with past deadline we should finalize it
@@ -99,8 +105,8 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
 
             }
             // check quiz entry period
-            var now = DateTime.UtcNow;
-            if (now < quizStartDate || now >= quizEndDate)
+            var attemptStartDate= DateTime.UtcNow;
+            if (attemptStartDate< quizStartDate || attemptStartDate>= quizEndDate)
             {
                 var error = new Dictionary<string, string[]>
                 {
@@ -114,9 +120,9 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
 
 
             // create attempt
-            var attemptStartDate = DateTime.UtcNow;
+         
             var attemptDeadline = attemptStartDate.AddMinutes(quizResponse.Data.DurationMinutes);
-            var transaction = await unitOfWork.BeginTransactionAsync();
+           await using  var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
                 var createResponse = await mediator.Send(new CreateQuizAttemptCommand(request.studentId, request.quizId, attemptStartDate, attemptDeadline,
