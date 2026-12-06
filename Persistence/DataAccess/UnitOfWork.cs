@@ -1,4 +1,8 @@
 using exam_system.Persistence.Context;
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+
 
 namespace exam_system.Persistence.DataAccess;
 
