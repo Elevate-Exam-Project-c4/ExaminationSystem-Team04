@@ -76,6 +76,7 @@ namespace exam_system.Features.Identity.Register.Handlers
                 Email = user.Email,
                 CodeHash = codeHash,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_otpSettings.Value.ExpirationMinutes),
+                CreatedAt = DateTime.UtcNow,
                 IsUsed = false,
                 AttemptCount = 0,
                 IsResend = false,
