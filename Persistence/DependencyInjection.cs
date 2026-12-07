@@ -8,6 +8,7 @@ public static class DependencyInjection
     {
         services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IQuizQuestionRepository, QuizQuestionRepository>();
         services.AddScoped<IDiplomaRepository, DiplomaRepository>();
         services.AddHttpContextAccessor();
         return services;
