@@ -961,9 +961,6 @@ namespace exam_system.Migrations
                     b.Property<Guid>("QuizId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("QuizId1")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -973,9 +970,19 @@ namespace exam_system.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.HasIndex("QuizId1");
+                    b.HasIndex("QuestionId", "IsDeleted");
 
-                    b.ToTable("QuizQuestion");
+                    b.HasIndex("QuizId", "OrderIndex")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("QuizId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("QuizQuestion", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_QuizQuestion_OrderIndex", "[OrderIndex] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1210,19 +1217,13 @@ namespace exam_system.Migrations
                     b.HasOne("exam_system.Domain.Entities.Questions.Question", "Question")
                         .WithMany("QuizQuestions")
                         .HasForeignKey("QuestionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", null)
-                        .WithMany("QuizQuestions")
-                        .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", "Quiz")
-                        .WithMany()
-                        .HasForeignKey("QuizId1")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .WithMany("QuizQuestions")
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Question");

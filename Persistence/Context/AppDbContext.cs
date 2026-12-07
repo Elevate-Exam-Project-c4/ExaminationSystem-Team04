@@ -29,6 +29,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<Enrollment> Enrollments { get; set; }
     //Quiz
     public DbSet<Quiz> Quizzes { get; set; }
+    public DbSet<QuizQuestion> QuizQuestions { get; set; }
 
     // Attempts Tables
     public DbSet<QuizAttempt> QuizAttempts { get; set; }
