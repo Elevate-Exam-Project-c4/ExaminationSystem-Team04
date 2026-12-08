@@ -47,7 +47,7 @@ namespace exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Handlers
                 var errors = new Dictionary<string, string[]>
                 {
                     { "Attempt", new []{ "Attempt Doesnot Exists"} } };
-                return RequestResponse<bool>.Fail(400, errors);
+                return RequestResponse<bool>.Fail(404, errors);
             }
             var attempt = data.Attempt;
             // donnot need finalize

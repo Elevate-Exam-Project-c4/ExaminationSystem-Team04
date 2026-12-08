@@ -24,6 +24,7 @@ namespace exam_system.Domain.Entities.Attempts
         public bool IsPassed { get; set; }
         public decimal PassScoreSnapShot { get; set; }
         public string QuizTitleSnapShot { get; set; }
+        public DateTime ReviewReleaseAt { get; set; }
 
         [Timestamp]
         public byte[] RowVersion { get; set; } = null!;
