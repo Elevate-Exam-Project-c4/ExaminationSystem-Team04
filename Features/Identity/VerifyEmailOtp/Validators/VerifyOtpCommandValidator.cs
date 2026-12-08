@@ -18,7 +18,7 @@ namespace exam_system.Features.Identity.VerifyEmailOtp.Validators
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()
                 .Length(6)
-                .Matches(@"^\d{6}$")
+                .Matches(@"^[0-9]{6}$")
                 .WithMessage("OTP must contain exactly 6 digits.");
         }
     }

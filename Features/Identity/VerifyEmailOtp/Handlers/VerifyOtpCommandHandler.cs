@@ -19,20 +19,16 @@ namespace exam_system.Features.Identity.VerifyEmailOtp.Handlers
         private readonly IGenericRepository<OtpCode, int> _otpRepository;
         private readonly IOtpService _otpService;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly AppDbContext _context;
-
         public VerifyOtpCommandHandler(
             UserManager<ApplicationUser> userManager,
             IGenericRepository<OtpCode, int> otpRepository,
             IOtpService otpService,
-            IUnitOfWork unitOfWork,
-            AppDbContext context)
+            IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
             _otpRepository = otpRepository;
             _otpService = otpService;
             _unitOfWork = unitOfWork;
-            _context = context;
         }
 
 

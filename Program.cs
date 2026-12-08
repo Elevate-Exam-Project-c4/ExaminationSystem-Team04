@@ -18,6 +18,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using exam_system.Features.Shared;
 using Hangfire;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Interfaces;
 using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Services;
 
@@ -123,6 +125,21 @@ builder.Services.AddDataProtection();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("verify-email", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
@@ -141,6 +158,8 @@ if (app.Environment.IsDevelopment())
 }
 
 
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseExceptionHandler();

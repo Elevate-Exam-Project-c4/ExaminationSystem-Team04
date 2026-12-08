@@ -2,12 +2,15 @@
 using exam_system.Features.Identity.VerifyEmailOtp.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace exam_system.Features.Identity.VerifyEmailOtp.Controllers
 {
     [ApiController]
-    [Route("api/auth/[controller]")]
+    [AllowAnonymous]
+    [Route("api/auth")]
     public class VerifyEmailController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -17,6 +20,7 @@ namespace exam_system.Features.Identity.VerifyEmailOtp.Controllers
             _mediator = mediator;
         }
 
+        [EnableRateLimiting("verify-email")]
         [HttpPost("verify-email")]
         public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailViewModel model, CancellationToken cancellationToken)
         {
