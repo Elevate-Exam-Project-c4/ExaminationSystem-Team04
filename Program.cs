@@ -1,16 +1,17 @@
-using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
 using exam_system.Common.Behaviors;
 using exam_system.Common.Exceptions;
+using exam_system.Features.Diplomas;
+using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
+using exam_system.Features.Shared;
 using exam_system.Persistence;
 using exam_system.Persistence.Context;
 using FluentValidation;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
-using System.Reflection;
-using exam_system.Features.Diplomas;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
-using exam_system.Features.Shared;
+using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+using System.Text.Json.Serialization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,7 +21,11 @@ builder.Configuration.AddJsonFile(
     reloadOnChange: true
 );
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     var defaultInvalidModelStateResponseFactory = options.InvalidModelStateResponseFactory;
