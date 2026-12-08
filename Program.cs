@@ -1,24 +1,27 @@
-using exam_system.Common.Behaviors;
-using exam_system.Common.Exceptions;
 using exam_system.Common.ImplementationServices;
 using exam_system.Common.ImplementsHelperMethods;
 using exam_system.Common.Interfaces.SendOTPInterfaces;
 using exam_system.Common.Settings;
 using exam_system.Domain.Entities.Identity;
-using exam_system.Features.Diplomas;
+using Microsoft.AspNetCore.Identity;
 using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
-using exam_system.Features.Shared;
+using exam_system.Common.Behaviors;
+using exam_system.Common.Exceptions;
 using exam_system.Persistence;
 using exam_system.Persistence.Context;
 using FluentValidation;
 using MediatR;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
+using exam_system.Features.Diplomas;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Shared;
+using Hangfire;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Interfaces;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -71,6 +74,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
+
+
+builder.Services.AddHangfire(config =>
+{
+    config.UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection"));
+
+});
+builder.Services.AddHangfireServer();
+builder.Services.AddScoped<IAttemptJobScheduler, HangFireAttemptJobScheduler>();
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
                 {
                     options.Password.RequiredLength = 12;
@@ -127,13 +141,24 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var scheduler = scope.ServiceProvider
+        .GetRequiredService<IAttemptJobScheduler>();
+
+    scheduler.ScheduleReccuringExpiredAttemptsSubmit();
+}
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+    app.UseHangfireDashboard("/hangfire");
+
 }
 
+
+app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
