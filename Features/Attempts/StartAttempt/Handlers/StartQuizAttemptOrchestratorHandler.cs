@@ -128,11 +128,12 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
             // create attempt
          
             var attemptDeadline = attemptStartDate.AddMinutes(quizResponse.Data.DurationMinutes);
+            var reviewRealsedAt = quizResponse.Data.EndDate.AddMinutes(quizResponse.Data.DurationMinutes);
             await using  var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
                 var createResponse = await mediator.Send(new CreateQuizAttemptCommand(request.studentId, request.quizId, attemptStartDate, attemptDeadline,
-               quizResponse.Data.PassScore, quizResponse.Data.Title
+               quizResponse.Data.PassScore,reviewRealsedAt, quizResponse.Data.Title
 
                ));
                 if (!createResponse.Success)

@@ -19,6 +19,47 @@ namespace exam_system.Features.Attempts.SubmitAttempt.Handlers
         }
         public async Task<RequestResponse<AttemptScoreSummaryDTO>> Handle(GetAttemptScoreSummaryQuery request, CancellationToken cancellationToken)
         {
+            var attemptInfo = await genericRepository.GetAll()
+             .AsNoTracking()
+             .Where(x => x.Id == request.AttemptId && !x.IsDeleted)
+              .Select(x => new
+      {
+                x.StudentId,
+                 x.Status
+    })
+    .FirstOrDefaultAsync(cancellationToken);
+
+            if (attemptInfo == null)
+            {
+                return RequestResponse<AttemptScoreSummaryDTO>.Fail(
+                    404,
+                    new Dictionary<string, string[]>
+                    {
+                        ["Attempt"] = new[] { "Attempt not found." }
+                    });
+            }
+
+            if (attemptInfo.StudentId != request.StudentId)
+            {
+                return RequestResponse<AttemptScoreSummaryDTO>.Fail(
+                    403,
+                    new Dictionary<string, string[]>
+                    {
+                        ["Attempt"] = new[] { "You are not authorized to access this attempt." }
+                    });
+            }
+
+            if (attemptInfo.Status == QuizAttemptStatus.InProgress)
+            {
+                return RequestResponse<AttemptScoreSummaryDTO>.Fail(
+                    409,
+                    new Dictionary<string, string[]>
+                    {
+                        ["Attempt"] = new[] { "Attempt has not been finalized." }
+                    });
+            }
+
+
             var summary = await genericRepository.GetAll().AsNoTracking()
                 .Where(x => x.StudentId == request.StudentId && x.Id == request.AttemptId && !x.IsDeleted)
                 .Select(x => new AttemptScoreSummaryDTO
@@ -40,10 +81,11 @@ namespace exam_system.Features.Attempts.SubmitAttempt.Handlers
                              a.Status == QuizAttemptStatus.TimeOut))
 
                     .Max(x => x.AttemptScore),
-                    DetailedReviewReleaseAt = x.Quiz.EndDate.AddMinutes(x.Quiz.DurationMintues),
+                    DetailedReviewReleaseAt = x.ReviewReleaseAt,
                     DetailedReviewAvailable =
-                        DateTime.UtcNow >=
-                        x.Quiz.EndDate.AddMinutes(x.Quiz.DurationMintues)
+                        DateTime.UtcNow >= x.ReviewReleaseAt
+                        && !genericRepository.GetAll().Any(otherAttempt => otherAttempt.QuizId == x.QuizId && !otherAttempt.IsDeleted && otherAttempt.Status == QuizAttemptStatus.InProgress)
+                      
 
 
 

@@ -20,9 +20,11 @@ namespace exam_system.Features.Attempts.SubmitAttempt.Handlers
         {
             var stdId = await genericRepository.GetAll().AsNoTracking()
                 .Where(x => x.Id == request.attemptId && !x.IsDeleted)
-                .Select(x => x.StudentId)
+                .Select(x => (Guid?)x.StudentId)
                 .FirstOrDefaultAsync();
-            return RequestResponse<Guid>.OK(stdId, 200);
+            if (stdId is null)
+            { return RequestResponse<Guid>.Fail(404, new Dictionary<string, string[]> { ["Attempt"] = ["Attempt not found."] }); }
+            return RequestResponse<Guid>.OK(stdId.Value, 200);
 
         }
     }

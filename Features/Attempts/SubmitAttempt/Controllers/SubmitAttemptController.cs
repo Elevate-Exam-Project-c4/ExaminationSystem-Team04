@@ -11,6 +11,7 @@ namespace exam_system.Features.Attempts.SubmitAttempt.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    //[Authorize(Roles ="Student")]
     public class SubmitAttemptController : ControllerBase
     {
         private readonly IMediator mediator;
