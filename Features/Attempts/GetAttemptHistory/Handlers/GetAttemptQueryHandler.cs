@@ -71,8 +71,10 @@ public class GetAttemptQueryHandler :
                          s.Status == QuizAttemptStatus.TimeOut))
                     .Max(s => (decimal?)s.AttemptScore),
 
-                CanResume = x.Status == QuizAttemptStatus.InProgress
-                            && x.AttemptDeadline > now
+                CanResume = false
+
+                //CanResume = x.Status == QuizAttemptStatus.InProgress
+                //            && x.AttemptDeadline > now
             })
             .ToListAsync(cancellationToken);
 
