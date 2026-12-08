@@ -1,22 +1,24 @@
+using exam_system.Common.Behaviors;
+using exam_system.Common.Exceptions;
 using exam_system.Common.ImplementationServices;
 using exam_system.Common.ImplementsHelperMethods;
 using exam_system.Common.Interfaces.SendOTPInterfaces;
 using exam_system.Common.Settings;
 using exam_system.Domain.Entities.Identity;
-using Microsoft.AspNetCore.Identity;
+using exam_system.Features.Diplomas;
 using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
-using exam_system.Common.Behaviors;
-using exam_system.Common.Exceptions;
+using exam_system.Features.Shared;
 using exam_system.Persistence;
 using exam_system.Persistence.Context;
 using FluentValidation;
 using MediatR;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
-using exam_system.Features.Diplomas;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Mvc;
-using exam_system.Features.Shared;
+using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -109,6 +111,21 @@ builder.Services.AddDataProtection();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("verify-email", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -117,6 +134,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseExceptionHandler();
