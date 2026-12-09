@@ -20,7 +20,7 @@ namespace exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators
             // 1. Get question with its related data without tracking to improve performance
 
             var question = await _questionRepository
-                .GetQueryable()
+                .GetAll()
                         .AsNoTracking()
         .Where(q => q.Id == query.Id && !q.IsDeleted)
         .Select(q => new

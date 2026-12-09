@@ -24,8 +24,9 @@ public class GetQuizReadinessHandler
         GetQuizReadinessQuery request,
         CancellationToken cancellationToken)
     {
+        // Read only the data required for readiness validation.
         var quiz = await _quizRepository
-            .GetQueryable()
+            .GetAll()
             .AsNoTracking()
             .Where(q => q.Id == request.QuizId && !q.IsDeleted)
             .Select(q => new
@@ -74,6 +75,7 @@ public class GetQuizReadinessHandler
             })
             .FirstOrDefaultAsync(cancellationToken);
 
+        // Check if Quiz exists.
         if (quiz == null)
         {
             return RequestResponse<QuizReadinessDto>.Fail(404);
@@ -234,7 +236,7 @@ public class GetQuizReadinessHandler
                 : "The same question is assigned more than once."
         );
 
-        
+
         // 4. Validate Choices for Each Active Question
 
         foreach (var question in activeQuestions)
