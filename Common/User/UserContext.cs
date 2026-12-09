@@ -1,5 +1,4 @@
-﻿using Org.BouncyCastle.Tls;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 
 namespace exam_system.Common.User;
 
@@ -8,25 +7,17 @@ public class UserContext(IHttpContextAccessor httpContext) : IUserContext
 
     public CurrentUser? GetCurrentUser() 
     {
-        var user = httpContext?.HttpContext?.User;
-        if (user == null)
-        {
-            throw new InvalidOperationException("user context is not present");
-
-        }
-        if (user.Identity == null || !user.Identity.IsAuthenticated)
+        var user = httpContext.HttpContext?.User;
+        
+        if (user == null || user.Identity == null || !user.Identity.IsAuthenticated)
         {
             return null;
         }
 
-        var value = user.FindFirst(x => x.Type == ClaimTypes.NameIdentifier)!.Value;
+        var value = user.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if(!Guid.TryParse(value,out var userId))
-        {
-            throw new UnauthorizedAccessException("Invalid user id claim.");
-        }
-
-        return new CurrentUser(userId);
+        return  Guid.TryParse(value , out var userId) && userId != Guid.Empty
+             ? new CurrentUser(userId) : null;
 
     }
 }

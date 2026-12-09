@@ -23,7 +23,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
             var options = await genericRepository.GetAll().Where(x => x.QuestionId == request.questionId && !x.IsDeleted).ToListAsync();
 
             // for each past option do soft delete.
-            var transaction = await unitOfWork.BeginTransactionAsync();
+            await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
                 
@@ -70,12 +70,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
             {
 
                 await transaction.RollbackAsync();
-                return RequestResponse<bool>.Fail(
-                        400,
-                        new Dictionary<string, string[]>
-                        {
-                        { "Error", new[] { "Failed to replace question options." } }
-                        });
+                throw;
 
             }
             

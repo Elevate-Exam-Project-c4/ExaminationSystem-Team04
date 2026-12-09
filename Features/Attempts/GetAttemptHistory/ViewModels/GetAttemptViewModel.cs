@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Enums;
+using exam_system.Common.Enums;
 using exam_system.Features.Quizzes.AdminManageOptions.ViewModels;
 
 namespace exam_system.Features.Attempts.GetAttemptHistory.ViewModels;
@@ -30,6 +30,8 @@ public class GetAttemptViewModel
     public decimal? BestScore { get; set; }
 
     public bool CanResume { get; set; }
+    public bool CanReview { get; set; }
+    public DateTime ReviewReleaseAt { get; set; }
     public int PageIndex { get; set; }
     public int PageSize { get; set; }
     public int TotalCount { get; set; }

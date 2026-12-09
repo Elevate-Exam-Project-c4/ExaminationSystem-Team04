@@ -4,6 +4,7 @@ using exam_system.Features.Attempts.StartAttempt.Queries;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Attempts.StartAttempt.Handlers
 {
@@ -17,9 +18,21 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
         }
         public async Task<RequestResponse<QuizForAttemptDTO>> Handle(GetQuizForAttemptQuery request, CancellationToken cancellationToken)
         {
-            var quiz = await genericRepository.GetByIdAsync(request.quizId);
+            var quiz = await genericRepository.GetAll().AsNoTracking().Where(q => q.Id == request.quizId && !q.IsDeleted)
+                .Select(q => new
+                {
+                    q.Id,
+                    q.Status,
+                    q.Title,
+                    q.DiplomaId,
+                    q.StartDate,
+                    q.EndDate,
+                    q.DurationMintues,
+                    q.PassScore,
+                    q.MaxAttempts
+                }).FirstOrDefaultAsync(cancellationToken);
             // check quiz is exists
-            if(quiz==null || quiz.IsDeleted)
+            if(quiz==null )
             {
 
                 var error = new Dictionary<string, string[]>

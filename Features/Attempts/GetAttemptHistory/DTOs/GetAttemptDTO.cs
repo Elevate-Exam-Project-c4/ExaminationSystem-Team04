@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Enums;
+using exam_system.Common.Enums;
 
 namespace exam_system.Features.Attempts.GetAttemptHistory.DTOs;
 
@@ -28,4 +28,6 @@ public class GetAttemptDTO
     public decimal? BestScore { get; set; }
 
     public bool CanResume { get; set; }
+    public bool CanReview { get; set; }
+    public DateTime ReviewReleaseAt { get; set; }
 }
