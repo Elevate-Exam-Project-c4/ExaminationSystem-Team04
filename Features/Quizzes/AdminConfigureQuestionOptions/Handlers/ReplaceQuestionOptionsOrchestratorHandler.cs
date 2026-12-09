@@ -11,18 +11,17 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
     public class ReplaceQuestionOptionsOrchestratorHandler : IRequestHandler<ReplaceQuestionOptionsOrchestrator, RequestResponse<bool>>
     {
         private readonly IMediator mediator;
-        private readonly IUnitOfWork unitOfWork;
+      
 
-        public ReplaceQuestionOptionsOrchestratorHandler(IMediator mediator , IUnitOfWork unitOfWork)
+        public ReplaceQuestionOptionsOrchestratorHandler(IMediator mediator )
         {
             this.mediator = mediator;
-            this.unitOfWork = unitOfWork;
+            
         }
         public async Task<RequestResponse<bool>> Handle(ReplaceQuestionOptionsOrchestrator request, CancellationToken cancellationToken)
         {
 
-            var transaction = await unitOfWork.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken); 
-            try {
+            
                 // 1) check wheater question exists or not 
                 var questionExistsResponse = await mediator.Send(new GetQuestionByIdQuery(request.questionId), cancellationToken);
                 if (!questionExistsResponse.Success)
@@ -76,17 +75,12 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
                         optionsValidationResponse.StatusCode, optionsValidationResponse.Errors);
                 }
 
-                // 6) if all passes we call replsce question options command
-                await transaction.CommitAsync();
+                // 6) if all passes we call replace question options command
+                
                 return await mediator.Send(new ReplaceQuestionOptionsCommand(request.questionId, request.options));
                
 
-            } catch {
-               await  transaction.RollbackAsync();
-
-                throw;
-
-            }
+            
           
 
 

@@ -75,7 +75,7 @@ namespace exam_system.Persistence.Configurations.QuizConfig
 
             // Relationship: Quiz (1) to QuizQuestions (Many)
             builder.HasMany(q => q.QuizQuestions)
-                   .WithOne()
+                   .WithOne(qq => qq.Quiz)
                    .HasForeignKey(qq => qq.QuizId)
                    .OnDelete(DeleteBehavior.Restrict);
 

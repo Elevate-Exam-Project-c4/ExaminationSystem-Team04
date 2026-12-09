@@ -33,6 +33,8 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
                 IsPassed = false,
                 NavigationVersion = 0,
                 AttemptScore = 0,
+                ReviewReleaseAt = request.ReviewReleaseAt
+                
             };
             genericRepository.Add(attempt);
             var res = await unitOfWork.SaveChangesAsync();

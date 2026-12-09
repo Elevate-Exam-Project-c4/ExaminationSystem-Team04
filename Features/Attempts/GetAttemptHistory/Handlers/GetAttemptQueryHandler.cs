@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Enums;
+using exam_system.Common.Enums;
 using exam_system.Common.User;
 using exam_system.Domain.Entities.Attempts;
 using exam_system.Features.Attempts.GetAttemptHistory.DTOs;
@@ -31,7 +31,8 @@ public class GetAttemptQueryHandler :
 
         var now = DateTime.UtcNow;
 
-        var baseQuery = genericRepository.GetAll()
+        var allAttempts = genericRepository.GetAll().AsNoTracking();
+        var baseQuery = allAttempts
             .AsNoTracking()
             .Where(x => x.StudentId == userId && !x.IsDeleted);
 
@@ -71,10 +72,11 @@ public class GetAttemptQueryHandler :
                          s.Status == QuizAttemptStatus.TimeOut))
                     .Max(s => (decimal?)s.AttemptScore),
 
-                CanResume = false
-
-                //CanResume = x.Status == QuizAttemptStatus.InProgress
-                //            && x.AttemptDeadline > now
+                CanResume = x.Status == QuizAttemptStatus.InProgress && x.AttemptDeadline > now,
+                CanReview = (x.Status == QuizAttemptStatus.Submitted || x.Status == QuizAttemptStatus.TimeOut)
+                    && x.ReviewReleaseAt <= now
+                    && !allAttempts.Any(a => a.QuizId == x.QuizId && !a.IsDeleted && a.Status == QuizAttemptStatus.InProgress),
+                ReviewReleaseAt = x.ReviewReleaseAt
             })
             .ToListAsync(cancellationToken);
 

@@ -1,13 +1,15 @@
-﻿using exam_system.Features.Attempts.GetAttemptHistory.Queries;
+using exam_system.Features.Attempts.GetAttemptHistory.Queries;
 using exam_system.Features.Attempts.GetAttemptHistory.ViewModels;
 using exam_system.Features.Quizzes.AdminManageOptions.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace exam_system.Features.Attempts.GetAttemptHistory.Controllers
 {
     [ApiController]
+    [Authorize(Roles = "Student")]
     [Route("api/students/me/[controller]")]
     public class AttemptsController(IMediator mediator) : Controller
     {
@@ -40,6 +42,8 @@ namespace exam_system.Features.Attempts.GetAttemptHistory.Controllers
                     IsPassed = x.IsPassed,
                     BestScore = x.BestScore,
                     CanResume = x.CanResume,
+                    CanReview = x.CanReview,
+                    ReviewReleaseAt = x.ReviewReleaseAt,
                   
                 }).ToList(),
                 PageIndex = dto.PageIndex,

@@ -1,4 +1,4 @@
-﻿using exam_system.Common.Enums;
+using exam_system.Common.Enums;
 using exam_system.Domain.Entities.Attempts;
 using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Analytics.AdminGetAttemptDetail.DTOs;
@@ -26,12 +26,12 @@ public class AdminBrowseAttemptsQueryHandler(IGenericRepository<QuizAttempt , Gu
 
         if (request.StudentId.HasValue)
         {
-            query = query.Where(x => x.StudentId == request.QuizId);
+            query = query.Where(x => x.StudentId == request.StudentId);
         }
 
-        if (request.QuizId.HasValue)
+        if (request.QuizAttemptStatus.HasValue)
         {
-            query = query.Where(x => x.QuizId == request.QuizId);
+            query = query.Where(x => x.Status == request.QuizAttemptStatus.Value);
         }
 
         var Count = await query.CountAsync(cancellationToken: cancellationToken);

@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Analytics.AdminGetAttemptDetail.Queries;
+using exam_system.Features.Analytics.AdminGetAttemptDetail.Queries;
 using FluentValidation;
 
 namespace exam_system.Features.Analytics.AdminGetAttemptDetail.Validators;
@@ -28,11 +28,16 @@ public class AdminBrowseAttemptsQueryValidator : AbstractValidator<AdminBrowseAt
             .WithMessage("SortDirection must be ascending or descending.");
 
         RuleFor(x => x.PageIndex)
-            .GreaterThanOrEqualTo(0)
-            .WithMessage("PageIndex must be 0 or greater.");
+            .GreaterThanOrEqualTo(1)
+            .WithMessage("PageIndex must be 1 or greater.");
 
         RuleFor(x => x.PageSize)
             .InclusiveBetween(1, 100)
             .WithMessage("PageSize must be between 1 and 100.");
+
+        RuleFor(x => x.PageIndex)
+            .Must((query, pageIndex) => ((long)pageIndex - 1) * query.PageSize <= int.MaxValue)
+            .When(x => x.PageIndex >= 1 && x.PageSize >= 1 && x.PageSize <= 100)
+            .WithMessage("Pagination offset is too large.");
     }
 }
