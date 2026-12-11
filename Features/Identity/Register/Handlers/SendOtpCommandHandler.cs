@@ -18,7 +18,6 @@ namespace exam_system.Features.Identity.Register.Handlers
         private readonly IGenericRepository<OtpCode, int> _otpRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IOtpService _otpService;
-        private readonly IEmailService _emailService;
         private readonly IOptions<OtpSettings> _otpSettings;
 
         public SendOtpCommandHandler(
@@ -76,6 +75,7 @@ namespace exam_system.Features.Identity.Register.Handlers
                 Email = user.Email,
                 CodeHash = codeHash,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_otpSettings.Value.ExpirationMinutes),
+                CreatedAt = DateTime.UtcNow,
                 IsUsed = false,
                 AttemptCount = 0,
                 IsResend = false,

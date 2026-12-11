@@ -3,6 +3,7 @@ using exam_system.Common.Interfaces;
 using exam_system.Domain.Common;
 using exam_system.Domain.Entities.Identity;
 using exam_system.Domain.Entities.Quizzes;
+using System.ComponentModel.DataAnnotations;
 
 namespace exam_system.Domain.Entities.Attempts
 {
@@ -23,6 +24,10 @@ namespace exam_system.Domain.Entities.Attempts
         public bool IsPassed { get; set; }
         public decimal PassScoreSnapShot { get; set; }
         public string QuizTitleSnapShot { get; set; }
+        public DateTime ReviewReleaseAt { get; set; }
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; } = null!;
 
 
       public  bool IsDeleted { get; set; }
