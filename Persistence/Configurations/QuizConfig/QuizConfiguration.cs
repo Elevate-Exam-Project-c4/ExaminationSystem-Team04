@@ -41,6 +41,7 @@ namespace exam_system.Persistence.Configurations.QuizConfig
             builder.Property(q => q.PassScore)
                    .HasPrecision(5, 2)
                    .HasDefaultValue(60.00m)
+                   .HasSentinel(60.00m)
                    .IsRequired();
 
             builder.Property(q => q.MaxAttempts)
@@ -75,14 +76,14 @@ namespace exam_system.Persistence.Configurations.QuizConfig
 
             // Relationship: Quiz (1) to QuizQuestions (Many)
             builder.HasMany(q => q.QuizQuestions)
-                   .WithOne(qq => qq.Quiz)
-                   .HasForeignKey(qq => qq.QuizId)
+                   .WithOne(quizQuestion => quizQuestion.Quiz)
+                   .HasForeignKey(quizQuestion => quizQuestion.QuizId)
                    .OnDelete(DeleteBehavior.Restrict);
 
             // Relationship: Quiz (1) to QuizAttempts (Many)
             builder.HasMany(q => q.QuizAttempts)
-                   .WithOne(qa => qa.Quiz)
-                   .HasForeignKey(qa => qa.QuizId)
+                   .WithOne(attempt => attempt.Quiz)
+                   .HasForeignKey(attempt => attempt.QuizId)
                    .OnDelete(DeleteBehavior.Restrict);
         }
     }

@@ -979,19 +979,7 @@ namespace exam_system.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.HasIndex("QuestionId", "IsDeleted");
-
-                    b.HasIndex("QuizId", "OrderIndex")
-                        .IsUnique()
-                        .HasFilter("[IsDeleted] = 0");
-
-                    b.HasIndex("QuizId", "QuestionId")
-                        .IsUnique();
-
-                    b.ToTable("QuizQuestion", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_QuizQuestion_OrderIndex", "[OrderIndex] >= 0");
-                        });
+                    b.ToTable("QuizQuestion");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
