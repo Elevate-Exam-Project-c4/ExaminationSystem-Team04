@@ -1,6 +1,5 @@
 ﻿
-using System.Data;
-using System.Threading.RateLimiting;
+
 using exam_system.Common.Enums;
 using exam_system.Common.Exceptions;
 using exam_system.Common.Interfaces.SendOTPInterfaces;
@@ -16,6 +15,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.ComponentModel.DataAnnotations;
+using System.Data;
+using System.Threading.RateLimiting;
 
 namespace exam_system.Features.Identity.ResendVerificationOtp.Handlers
 {
@@ -54,29 +56,23 @@ namespace exam_system.Features.Identity.ResendVerificationOtp.Handlers
         {
             var normalizedEmail = request.Email.Trim();
             var user = await _userManager.FindByEmailAsync(normalizedEmail);
+
             if (user is null)
             {
                 return RequestResponse<bool>.OK(true);
             }
+
             if (user.EmailConfirmed)
             {
-                return RequestResponse<bool>.Fail(
-                    StatusCodes.Status400BadRequest,
-                    new Dictionary<string, string[]>
-                    {
-                        ["Email"] = ["Email is already verified."]
-                    });
+                return RequestResponse<bool>.OK(true);
             }
+
             if (user.AccountStatus != AccountStatus.Pending ||
                 user.Role != UserRole.Student)
             {
-                return RequestResponse<bool>.Fail(
-                    StatusCodes.Status400BadRequest,
-                    new Dictionary<string, string[]>
-                    {
-                        ["Account"] = ["Account is not eligible for email verification."]
-                    });
+                return RequestResponse<bool>.OK(true);
             }
+
             string otp;
             await using var transaction =await _unitOfWork.BeginTransactionAsync(IsolationLevel.Serializable,cancellationToken);
             try
