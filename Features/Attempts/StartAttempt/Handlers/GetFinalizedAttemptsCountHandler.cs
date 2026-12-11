@@ -20,7 +20,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
             var count = await genericRepository.GetAll()
                 .CountAsync(x => x.StudentId == request.studentId && x.QuizId == request.quizId &&
                 (x.Status == Common.Enums.QuizAttemptStatus.Submitted || x.Status == Common.Enums.QuizAttemptStatus.TimeOut)
-                && x.IsDeleted! , cancellationToken
+                && !x.IsDeleted , cancellationToken
                 );
 
 
