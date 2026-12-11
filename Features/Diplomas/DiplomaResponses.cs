@@ -22,6 +22,7 @@ internal static class DiplomaResponses
             case ErrorCode.DiplomaNotFound:
                 return StatusCodes.Status404NotFound;
             case ErrorCode.DiplomaHasActiveEnrollments:
+            case ErrorCode.AlreadyEnrolled:
                 return StatusCodes.Status409Conflict;
             default:
                 return StatusCodes.Status500InternalServerError;

@@ -3,12 +3,14 @@ using exam_system.Features.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace exam_system.Features.Attempts.StartAttempt.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize(Roles ="Student")]
+    // [Authorize(Roles = "Student")] // Restore when authentication is configured.
     public class StartAttemptController : ControllerBase
     {
         private readonly IMediator mediator;
@@ -17,14 +19,12 @@ namespace exam_system.Features.Attempts.StartAttempt.Controllers
         {
             this.mediator = mediator;
         }
-        //Note: std id is temporary
-
-        //api/StartAttempt/quizId/StudentId
-
-        [HttpPost("{quizId:guid}/{studentId:guid}")]
-        public async Task<IActionResult> StartQuiz(Guid quizId , Guid studentId)
+        [HttpPost("{quizId:guid}")]
+        public async Task<IActionResult> StartQuiz(Guid quizId, CancellationToken cancellationToken)
         {
-            var response = await mediator.Send(new StartQuizAttemptOrchestrator(quizId , studentId));
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId) || studentId == Guid.Empty)
+                return Unauthorized();
+            var response = await mediator.Send(new StartQuizAttemptOrchestrator(quizId, studentId), cancellationToken);
             if(!response.Success )
             {
                 return StatusCode(response.StatusCode, EndpointResponse.Fail(response.StatusCode, "Failed to start a quiz attempt", response.Errors));
