@@ -37,12 +37,6 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
             var quizStartDate = quizResponse.Data.StartDate;
             var quizEndDate = quizResponse.Data.EndDate;
 
-            var enrollementResponse = await mediator.Send(new CheckStudentEnrollementQuery(request.studentId, dipolmaId));
-            if (!enrollementResponse.Success)
-            {
-                return RequestResponse<Guid>.Fail(enrollementResponse.StatusCode, enrollementResponse.Errors);
-            }
-
           
             // check active attempts.
             var activeAttemptsResponse = await mediator.Send(new GetStudentActiveAttemptQuery(request.studentId));
@@ -90,6 +84,12 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
                 }
 
 
+            }
+
+            var enrollementResponse = await mediator.Send(new CheckStudentEnrollementQuery(request.studentId, dipolmaId), cancellationToken);
+            if (!enrollementResponse.Success)
+            {
+                return RequestResponse<Guid>.Fail(enrollementResponse.StatusCode, enrollementResponse.Errors);
             }
 
             // check max attempts. (count attempts > max attempts -> reject)

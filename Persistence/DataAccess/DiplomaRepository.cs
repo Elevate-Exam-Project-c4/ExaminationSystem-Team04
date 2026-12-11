@@ -127,12 +127,36 @@ public sealed class DiplomaRepository : GenericRepository<Diploma, Guid>, IDiplo
         return Active(true).AnyAsync(d => d.Id == id, ct);
     }
 
-    public Task<List<StudentQuizDto>> GetPublishedQuizzesAsync(Guid id, CancellationToken ct)
+    public Task<List<Guid>> GetExpiredAttemptsAsync(Guid diplomaId, Guid studentId, DateTime now, CancellationToken ct)
+    {
+        return _db.QuizAttempts.AsNoTracking().Where(a => !a.IsDeleted && a.Status == QuizAttemptStatus.InProgress &&
+            a.AttemptDeadline <= now && (a.StudentId == studentId ||
+                (a.Quiz.DiplomaId == diplomaId && !a.Quiz.IsDeleted && a.Quiz.Status == QuizStatus.published)))
+            .Select(a => a.Id).ToListAsync(ct);
+    }
+
+    public Task<Guid?> GetStudentActiveQuizAsync(Guid studentId, DateTime now, CancellationToken ct)
+    {
+        return _db.QuizAttempts.AsNoTracking().Where(a => !a.IsDeleted && a.StudentId == studentId &&
+            a.Status == QuizAttemptStatus.InProgress && a.AttemptDeadline > now)
+            .Select(a => (Guid?)a.QuizId).FirstOrDefaultAsync(ct);
+    }
+
+    public Task<List<StudentQuizDto>> GetPublishedQuizzesAsync(Guid id, Guid studentId, DateTime now, CancellationToken ct)
     {
         return _db.Quizzes.AsNoTracking().Where(q => q.DiplomaId == id && !q.IsDeleted && q.Status == QuizStatus.published &&
                 _db.Diplomas.Any(d => d.Id == q.DiplomaId && !d.IsDeleted))
             .Select(q => new StudentQuizDto { Id = q.Id, Title = q.Title, Instructions = q.Instructions,
                 StartDate = q.StartDate, EndDate = q.EndDate, DurationMinutes = q.DurationMintues,
-                PassScore = q.PassScore, MaxAttempts = q.MaxAttempts }).ToListAsync(ct);
+                PassScore = q.PassScore, MaxAttempts = q.MaxAttempts,
+                TotalQuestionCount = q.QuizQuestions.Count(qq => !qq.IsDeleted && !qq.Question.IsDeleted),
+                IsEnrolled = _db.Enrollments.Any(e => e.DiplomaId == id && e.StudentId == studentId && !e.IsDeleted),
+                FinalizedAttempts = q.QuizAttempts.Count(a => !a.IsDeleted && a.StudentId == studentId &&
+                    (a.Status == QuizAttemptStatus.Submitted || a.Status == QuizAttemptStatus.TimeOut)),
+                BestFinalizedScore = q.QuizAttempts.Where(a => !a.IsDeleted && a.StudentId == studentId &&
+                    (a.Status == QuizAttemptStatus.Submitted || a.Status == QuizAttemptStatus.TimeOut))
+                    .Max(a => (decimal?)a.AttemptScore),
+                HasActiveAttempts = q.QuizAttempts.Any(a => !a.IsDeleted && a.Status == QuizAttemptStatus.InProgress && a.AttemptDeadline > now)
+            }).ToListAsync(ct);
     }
 }

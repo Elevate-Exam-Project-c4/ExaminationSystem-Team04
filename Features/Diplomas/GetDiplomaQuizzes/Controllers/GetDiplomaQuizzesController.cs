@@ -4,6 +4,7 @@ using exam_system.Features.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace exam_system.Features.Diplomas;
 
@@ -21,7 +22,8 @@ public sealed class GetDiplomaQuizzesController : ControllerBase
     [HttpGet("{id:guid}/quizzes")]
     public async Task<IActionResult> Execute(Guid id, CancellationToken ct)
     {
-        var result = await _mediator.Send(new GetDiplomaQuizzesOrchestrator(id), ct);
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId)) return Unauthorized();
+        var result = await _mediator.Send(new GetDiplomaQuizzesOrchestrator(id, studentId), ct);
         if (!result.IsSuccess) return DiplomaResponses.Failure(this, result);
         var view = RequestResponse<List<StudentQuizViewModel>>.Succeed(result.Data!.Select(DiplomaViewModelMapper.ToViewModel).ToList());
         return Ok(DiplomaResponses.Endpoint(view));
