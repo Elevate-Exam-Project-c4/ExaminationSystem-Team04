@@ -1,5 +1,5 @@
-﻿using exam_system.Domain.Entities.Quizzes;
-using exam_system.Features.Diplomas.Queries;
+﻿using exam_system.Common.Enums;
+using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Quizzes.AdminUpdateQuiz.Commands;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
@@ -10,31 +10,17 @@ namespace exam_system.Features.Quizzes.AdminUpdateQuiz.Handlers;
 
 public sealed class UpdateQuizHandler : IRequestHandler<UpdateQuizCommand, RequestResponse>
 {
-    private readonly ISender _sender;
     private readonly IGenericRepository<Quiz, Guid> _quizRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public UpdateQuizHandler(
-        ISender sender,
-        IGenericRepository<Quiz, Guid> quizRepository,
-        IUnitOfWork unitOfWork)
+    public UpdateQuizHandler(IGenericRepository<Quiz, Guid> quizRepository, IUnitOfWork unitOfWork)
     {
-        _sender = sender;
         _quizRepository = quizRepository;
         _unitOfWork = unitOfWork;
     }
 
     public async Task<RequestResponse> Handle(UpdateQuizCommand update, CancellationToken cancellationToken)
     {
-        var diplomaExists = await _sender.Send(new GetActiveDiplomaQuery(update.DiplomaId), cancellationToken);
-        if (!diplomaExists)
-        {
-            return RequestResponse.Fail(404, new Dictionary<string, string[]>
-            {
-                ["Diploma"] = ["Diploma not found."]
-            });
-        }
-
         var quiz = await _quizRepository.GetAll()
             .FirstOrDefaultAsync(
                 item => item.Id == update.QuizId && item.DiplomaId == update.DiplomaId &&
@@ -63,16 +49,14 @@ public sealed class UpdateQuizHandler : IRequestHandler<UpdateQuizCommand, Reque
             newStart != quiz.StartDate ||
             newEnd != quiz.EndDate;
 
-        var isClosedPublishedQuiz =
-            quiz.Status == exam_system.Common.Enums.QuizStatus.published &&
-            quiz.EndDate <= DateTime.UtcNow &&
-            (newStart != quiz.StartDate || newEnd != quiz.EndDate);
-
-        if (isClosedPublishedQuiz)
+        var hasPublishedWindowClosed =
+            (quiz.Status == QuizStatus.published || quiz.PublishedAt.HasValue) &&
+            quiz.EndDate <= DateTime.UtcNow;
+        if (hasPublishedWindowClosed && (newStart != quiz.StartDate || newEnd != quiz.EndDate))
         {
             return RequestResponse.Fail(409, new Dictionary<string, string[]>
             {
-                ["Quiz.Closed"] = ["A closed quiz cannot be reopened by changing its entry dates."]
+                ["Quiz.EntryClosed"] = ["A closed quiz cannot be rescheduled."]
             });
         }
 

@@ -51,7 +51,7 @@ public sealed class QuizSettingsController : ControllerBase
         if (!validation.IsValid)
             return BadRequest(EndpointResponse.Fail(400, "Quiz settings are invalid.", ToErrors(validation)));
 
-        var result = await _sender.Send(command, cancellationToken);
+        var result = await _sender.Send(new CreateQuizWorkflowCommand(command), cancellationToken);
         if (!result.Success)
             return StatusCode(result.StatusCode, EndpointResponse.Fail(result.StatusCode, "Failed to create quiz.", result.Errors));
 
@@ -102,11 +102,11 @@ public sealed class QuizSettingsController : ControllerBase
 
     [HttpPost("{quizId:guid}/publish")]
     public Task<IActionResult> Publish(Guid diplomaId, Guid quizId, CancellationToken cancellationToken) =>
-        SendAction(new PublishQuizCommand(diplomaId, quizId), "Quiz published successfully.", cancellationToken);
+        SendAction(new PublishQuizWorkflowCommand(diplomaId, quizId), "Quiz published successfully.", cancellationToken);
 
     [HttpPost("{quizId:guid}/unpublish")]
     public Task<IActionResult> Unpublish(Guid diplomaId, Guid quizId, CancellationToken cancellationToken) =>
-        SendAction(new UnpublishQuizCommand(diplomaId, quizId), "Quiz unpublished successfully.", cancellationToken);
+        SendAction(new UnpublishQuizWorkflowCommand(diplomaId, quizId), "Quiz unpublished successfully.", cancellationToken);
 
     [HttpDelete("{quizId:guid}")]
     public Task<IActionResult> Delete(Guid diplomaId, Guid quizId, CancellationToken cancellationToken) =>

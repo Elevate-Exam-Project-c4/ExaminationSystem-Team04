@@ -333,9 +333,6 @@ namespace exam_system.Migrations
                     b.Property<Guid>("QuizId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("QuizId1")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("QuizTitleSnapShot")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -360,8 +357,6 @@ namespace exam_system.Migrations
                     b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("QuizId");
-
-                    b.HasIndex("QuizId1");
 
                     b.HasIndex("StudentId");
 
@@ -963,9 +958,6 @@ namespace exam_system.Migrations
                     b.Property<Guid>("QuizId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("QuizId1")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -974,8 +966,6 @@ namespace exam_system.Migrations
                     b.HasIndex("QuestionId");
 
                     b.HasIndex("QuizId");
-
-                    b.HasIndex("QuizId1");
 
                     b.ToTable("QuizQuestion");
                 });
@@ -1104,16 +1094,10 @@ namespace exam_system.Migrations
                         .WithMany("QuizAttempts")
                         .HasForeignKey("ApplicationUserId");
 
-                    b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", null)
+                    b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", "Quiz")
                         .WithMany("QuizAttempts")
                         .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", "Quiz")
-                        .WithMany()
-                        .HasForeignKey("QuizId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("exam_system.Domain.Entities.Identity.ApplicationUser", "Student")
@@ -1218,19 +1202,13 @@ namespace exam_system.Migrations
                     b.HasOne("exam_system.Domain.Entities.Questions.Question", "Question")
                         .WithMany("QuizQuestions")
                         .HasForeignKey("QuestionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", null)
-                        .WithMany("QuizQuestions")
-                        .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("exam_system.Domain.Entities.Quizzes.Quiz", "Quiz")
-                        .WithMany()
-                        .HasForeignKey("QuizId1")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .WithMany("QuizQuestions")
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Question");
