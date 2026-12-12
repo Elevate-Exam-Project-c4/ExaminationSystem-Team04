@@ -185,9 +185,6 @@ namespace exam_system.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<Guid?>("QuizAttemptId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid?>("SelectedOptionId")
                         .HasColumnType("uniqueidentifier");
 
@@ -200,8 +197,6 @@ namespace exam_system.Migrations
 
                     b.HasIndex("AttemptQuestionId")
                         .IsUnique();
-
-                    b.HasIndex("QuizAttemptId");
 
                     b.HasIndex("SelectedOptionId");
 
@@ -1048,7 +1043,7 @@ namespace exam_system.Migrations
             modelBuilder.Entity("exam_system.Domain.Entities.Attempts.AttemptAnswer", b =>
                 {
                     b.HasOne("exam_system.Domain.Entities.Attempts.QuizAttempt", "Attempt")
-                        .WithMany()
+                        .WithMany("Answers")
                         .HasForeignKey("AttemptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1058,10 +1053,6 @@ namespace exam_system.Migrations
                         .HasForeignKey("exam_system.Domain.Entities.Attempts.AttemptAnswer", "AttemptQuestionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("exam_system.Domain.Entities.Attempts.QuizAttempt", null)
-                        .WithMany("Answers")
-                        .HasForeignKey("QuizAttemptId");
 
                     b.HasOne("exam_system.Domain.Entities.Attempts.AttemptQuestionOptions", "SelectedOption")
                         .WithMany("Answers")

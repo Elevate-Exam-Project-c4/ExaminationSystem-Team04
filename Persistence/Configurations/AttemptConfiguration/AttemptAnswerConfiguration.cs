@@ -27,7 +27,7 @@ namespace exam_system.Persistence.Configurations.AttemptConfiguration
 
             // QuizAttempt Relationship
             builder.HasOne(x => x.Attempt)
-                .WithMany()
+                .WithMany(x => x.Answers)
                 .HasForeignKey(x => x.AttemptId)
                 .OnDelete(DeleteBehavior.Restrict);
 
