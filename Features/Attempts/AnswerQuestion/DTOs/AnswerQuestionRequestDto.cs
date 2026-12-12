@@ -11,4 +11,3 @@ public class AnswerQuestionRequestDto
 
     public int AnswerRevision { get; set; }
 }
-a

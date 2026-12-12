@@ -1,4 +1,6 @@
-﻿using exam_system.Features.Attempts.AnswerQuestion.DTOs;
+﻿
+using exam_system.Common.User;
+using exam_system.Features.Attempts.AnswerQuestion.DTOs;
 using exam_system.Features.Attempts.AnswerQuestion.Orchestrators;
 using exam_system.Features.Shared;
 using MediatR;
@@ -10,20 +12,25 @@ namespace exam_system.Features.Attempts.AnswerQuestion.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize(Roles = "Student")]
-public class AnswerQuestionController(IMediator mediator) : ControllerBase
+public class AnswerQuestionController(
+    IMediator mediator,
+    IUserContext userContext) : ControllerBase
 {
-
-    [HttpPut("{attemptId:guid}/{studentId:guid}")]
+    [HttpPut("{attemptId:guid}")]
     public async Task<IActionResult> AnswerQuestion(
         [FromRoute] Guid attemptId,
-        [FromRoute] Guid studentId,
         [FromBody] AnswerQuestionRequestDto body,
         CancellationToken cancellationToken)
     {
+        var currentUser = userContext.GetCurrentUser();
+
+        if (currentUser is null)
+            return Unauthorized();
+
         var response = await mediator.Send(
             new AnswerQuestionOrchestrator(
                 attemptId,
-                studentId,
+                currentUser.Id,
                 body.QuestionId,
                 body.SelectedOptionId,
                 body.NavigationRevision,

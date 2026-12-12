@@ -16,8 +16,10 @@ public class GetAnswerTargetQueryHandler(IGenericRepository<AttemptQuestion, Gui
         CancellationToken cancellationToken)
     {
 
+        var target = await questions.GetAll()
             .AsNoTracking()
-            .Where(q => q.Id == request.QuestionId && q.AttemptId == request.AttemptId)
+            .Where(q => q.Id == request.QuestionId &&
+                        q.AttemptId == request.AttemptId)
             .Select(q => new AnswerTargetDto
             {
                 OrderIndex = q.OrderIndex,
