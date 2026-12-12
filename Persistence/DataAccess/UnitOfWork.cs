@@ -34,4 +34,20 @@ public class UnitOfWork : IUnitOfWork
     {
         return _context.Database.BeginTransactionAsync(isolationLevel, ct);
     }
-}
+    public void DiscardTrackedChanges(object entity)
+    {
+        var entry = _context.Entry(entity);
+
+        if (entry.State == EntityState.Added)
+        {
+            entry.State = EntityState.Detached;
+        }
+        else if (entry.State == EntityState.Modified ||
+                 entry.State == EntityState.Deleted)
+        {
+            entry.CurrentValues.SetValues(entry.OriginalValues);
+
+            entry.State = EntityState.Unchanged;
+        }
+    } 
+    }
