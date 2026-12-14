@@ -47,9 +47,6 @@ namespace exam_system.Features.Attempts.SubmitAttempt.Controllers
 
             return StatusCode(
 
-
-                //
-
                 response.StatusCode,
                 EndpointResponse<bool>.OK(
                     response.Data,
