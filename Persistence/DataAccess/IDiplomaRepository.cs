@@ -13,5 +13,7 @@ public interface IDiplomaRepository : IGenericRepository<Diploma, Guid>
     Task<PaginatedResult<StudentDiplomaDto>> StudentBrowseAsync(Guid StudentID , int pageNumber, int pageSize, CancellationToken ct);
     Task<DiplomaDto?> GetAsync(Guid id, bool studentVisibleOnly, CancellationToken ct);
     Task<bool> IsVisibleToStudentsAsync(Guid id, CancellationToken ct);
-    Task<List<StudentQuizDto>> GetPublishedQuizzesAsync(Guid id, CancellationToken ct);
+    Task<List<StudentQuizDto>> GetPublishedQuizzesAsync(Guid id, Guid studentId, DateTime now, CancellationToken ct);
+    Task<List<Guid>> GetExpiredAttemptsAsync(Guid diplomaId, Guid studentId, DateTime now, CancellationToken ct);
+    Task<Guid?> GetStudentActiveQuizAsync(Guid studentId, DateTime now, CancellationToken ct);
 }

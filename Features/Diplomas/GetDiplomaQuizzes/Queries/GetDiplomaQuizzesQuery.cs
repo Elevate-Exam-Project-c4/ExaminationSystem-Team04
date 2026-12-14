@@ -4,4 +4,4 @@ using MediatR;
 
 namespace exam_system.Features.Diplomas;
 
-public sealed record GetDiplomaQuizzesQuery(Guid Id) : IRequest<RequestResponse<List<StudentQuizDto>>>;
+public sealed record GetDiplomaQuizzesQuery(Guid Id, Guid StudentId, DateTime Now) : IRequest<RequestResponse<List<StudentQuizDto>>>;

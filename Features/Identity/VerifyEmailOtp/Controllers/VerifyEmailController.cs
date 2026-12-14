@@ -20,7 +20,7 @@ namespace exam_system.Features.Identity.VerifyEmailOtp.Controllers
             _mediator = mediator;
         }
 
-        [EnableRateLimiting("verify-email")]
+        [EnableRateLimiting("auth")]
         [HttpPost("verify-email")]
         public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailViewModel model, CancellationToken cancellationToken)
         {
