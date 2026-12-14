@@ -14,8 +14,13 @@ namespace exam_system.Features.Attempts.ViewCurrentAttemptQuestion.Controllers
     {
         private readonly IMediator mediator;
 
+
+
+
+
         public CurrentAttemptQuestionController(IMediator mediator)
         {
+
             this.mediator = mediator;
         }
         //get api/currentAttemptQuestion/{attemptId}
@@ -35,6 +40,9 @@ namespace exam_system.Features.Attempts.ViewCurrentAttemptQuestion.Controllers
                         response.StatusCode,
                         "Failed to retrieve current attempt question.",
                         response.Errors));
+
+
+
             }
 
             var data = new CurrentAttemptQuestionViewModel

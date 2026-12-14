@@ -15,6 +15,10 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
         public GetAttemptResumeStateQueryHandler(IGenericRepository<QuizAttempt , Guid> genericRepository)
         {
             this.genericRepository = genericRepository;
+
+
+
+
         }
         public async Task<RequestResponse<AttemptStateResumeDTO>> Handle(GetAttemptResumeStateQuery request, CancellationToken cancellationToken)
         {

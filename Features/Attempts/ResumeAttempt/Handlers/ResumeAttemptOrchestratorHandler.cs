@@ -14,6 +14,8 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
         public ResumeAttemptOrchestratorHandler(IMediator mediator)
         {
             this.mediator = mediator;
+
+
         }
         public async Task<RequestResponse<ResumeAttemptResultDTO>> Handle(ResumeAttemptOrchestrator request, CancellationToken cancellationToken)
         {

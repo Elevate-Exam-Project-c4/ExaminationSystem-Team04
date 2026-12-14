@@ -16,6 +16,10 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
         {
             this.genericRepository = genericRepository;
         }
+
+
+
+
         public async Task<RequestResponse<ResumeAttemptDTO>> Handle(ResumeAttemptQuery request, CancellationToken cancellationToken)
         {
             // get the attempt 

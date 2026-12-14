@@ -70,6 +70,7 @@ namespace exam_system.Features.Attempts.SubmitAttempt.Controllers
                         "Failed to retrieve attempt summary",
                         response.Errors));
             }
+            /// 
             var data = new AttemptScoreSummaryViewModel()
             {
                 AnsweredQuestions = response.Data.AnsweredQuestions,
