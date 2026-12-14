@@ -2,6 +2,7 @@ using exam_system.Common.Behaviors;
 using exam_system.Common.Exceptions;
 using exam_system.Common.ImplementationServices;
 using exam_system.Common.ImplementsHelperMethods;
+using exam_system.Common.Interfaces;
 using exam_system.Common.Interfaces.JWTService;
 using exam_system.Common.Interfaces.SendOTPInterfaces;
 using exam_system.Common.Settings;
@@ -169,6 +170,7 @@ builder.Services.Configure<OtpSettings>(
 );
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IOtpService, OtpService>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddDataProtection();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

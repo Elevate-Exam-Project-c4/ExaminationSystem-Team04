@@ -4,7 +4,7 @@ using MediatR;
 
 namespace exam_system.Features.Identity.Login.Commands
 {
-    public class LoginCommand : IRequest<RequestResponse<LoginResponseDto>>
+    public class LoginCommand : IRequest<RequestResponse<LoginResult>>
     {
         public string Email { get; set; } = string.Empty;
 
