@@ -1,4 +1,6 @@
-﻿using exam_system.Features.Attempts.StartAttempt.Commands;
+﻿using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Commands;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Interfaces;
+using exam_system.Features.Attempts.StartAttempt.Commands;
 using exam_system.Features.Attempts.StartAttempt.Orchestrators;
 using exam_system.Features.Attempts.StartAttempt.Queries;
 using exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Queries;
@@ -12,11 +14,15 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
     {
         private readonly IMediator mediator;
         private readonly IUnitOfWork unitOfWork;
+        private readonly IAttemptJobScheduler attemptJobScheduler;
+        private readonly ILogger<StartQuizAttemptOrchestratorHandler> logger;
 
-        public StartQuizAttemptOrchestratorHandler(IMediator mediator , IUnitOfWork unitOfWork)
+        public StartQuizAttemptOrchestratorHandler(IMediator mediator , IUnitOfWork unitOfWork , IAttemptJobScheduler attemptJobScheduler , ILogger<StartQuizAttemptOrchestratorHandler> logger)
         {
             this.mediator = mediator;
             this.unitOfWork = unitOfWork;
+            this.attemptJobScheduler = attemptJobScheduler;
+            this.logger = logger;
         }
         public async Task<RequestResponse<Guid>> Handle(StartQuizAttemptOrchestrator request, CancellationToken cancellationToken)
         {
@@ -52,7 +58,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
                 // 1) if have active attempts with past deadline we should finalize it
                 if (activeAttemptData.AttemptDeadline <= DateTime.UtcNow)
                 {
-                    var response = await mediator.Send(new FinlaizeExpiredAttemptCommand(activeAttemptData.AttemptId));
+                    var response = await mediator.Send(new FinalizeAttemptCommand(activeAttemptData.AttemptId , AutomaticSubmissionAndRecovery.Enums.AttemptFinalizationSource.automatic));
                     if (!response.Success)
                     {
                         return RequestResponse<Guid>.Fail(
@@ -106,7 +112,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
             }
             // check quiz entry period
             var attemptStartDate= DateTime.UtcNow;
-            if (attemptStartDate< quizStartDate || attemptStartDate>= quizEndDate)
+            if (attemptStartDate < quizStartDate || attemptStartDate>= quizEndDate)
             {
                 var error = new Dictionary<string, string[]>
                 {
@@ -122,11 +128,12 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
             // create attempt
          
             var attemptDeadline = attemptStartDate.AddMinutes(quizResponse.Data.DurationMinutes);
-           await using  var transaction = await unitOfWork.BeginTransactionAsync();
+            var reviewRealsedAt = quizResponse.Data.EndDate.AddMinutes(quizResponse.Data.DurationMinutes);
+            await using  var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
                 var createResponse = await mediator.Send(new CreateQuizAttemptCommand(request.studentId, request.quizId, attemptStartDate, attemptDeadline,
-               quizResponse.Data.PassScore, quizResponse.Data.Title
+               quizResponse.Data.PassScore,reviewRealsedAt, quizResponse.Data.Title
 
                ));
                 if (!createResponse.Success)
@@ -160,23 +167,38 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
 
 
              }
+               
                 await transaction.CommitAsync(cancellationToken);
+                try
+                {
+                    attemptJobScheduler.ScheduleAutoSubmit(createResponse.Data, attemptDeadline);
+                }
+                catch(Exception ex)
+                {
+                    logger.LogError(
+                  ex,
+                 "Failed to schedule auto-submission for attempt {AttemptId}",
+                createResponse.Data
+  );
+                }
+              
                 return RequestResponse<Guid>.OK(createResponse.Data, 201);
 
 
 
 
             }
-            catch
+            catch(Exception ex)
             {
 
-                await transaction.RollbackAsync(cancellationToken);
-                var error = new Dictionary<string, string[]>
-                    {
-                    { "Quiz Attempt", new[] { "Failed to Create the Quiz attempt." } }
-                    };
+                logger.LogError(ex,
+         "Failed to create attempt for Quiz {QuizId}, Student {StudentId}",
+         request.quizId,
+         request.studentId);
 
-                return RequestResponse<Guid>.Fail( 400 , error);
+                await transaction.RollbackAsync(cancellationToken);
+
+                throw;
             }
            
             

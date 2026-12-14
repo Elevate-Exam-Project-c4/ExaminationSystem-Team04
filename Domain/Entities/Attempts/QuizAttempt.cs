@@ -3,6 +3,7 @@ using exam_system.Common.Interfaces;
 using exam_system.Domain.Common;
 using exam_system.Domain.Entities.Identity;
 using exam_system.Domain.Entities.Quizzes;
+using System.ComponentModel.DataAnnotations;
 
 namespace exam_system.Domain.Entities.Attempts
 {

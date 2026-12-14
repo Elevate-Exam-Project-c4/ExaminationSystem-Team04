@@ -8,6 +8,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Commands
         DateTime AttemptStartDate,
         DateTime AttemptDeadline,
         decimal PassScoreSnapShot,
+         DateTime ReviewReleaseAt,
         string QuizTitleSnapShot) : IRequest<RequestResponse<Guid>>;
     
     

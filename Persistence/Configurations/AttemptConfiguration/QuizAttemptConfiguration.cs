@@ -16,6 +16,8 @@ namespace exam_system.Persistence.Configurations.AttemptConfiguration
                 .HasConversion<string>()
                 .HasMaxLength(20)
                 .IsRequired();
+            builder.Property(x => x.RowVersion)
+                .IsRowVersion();
 
             builder.Property(x => x.AttemptStartDate)
                 .IsRequired();

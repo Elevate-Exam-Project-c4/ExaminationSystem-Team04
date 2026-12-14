@@ -96,7 +96,7 @@ namespace exam_system.Features.Attempts.ViewCuurentAttemptQuestion.Handlers
                     {"Student" , new []{"Attempt Quiz doesnot Belong To That student"} }
 
                 };
-                return RequestResponse<CurrentAttemptQuestionDTO>.Fail(409, errors);
+                return RequestResponse<CurrentAttemptQuestionDTO>.Fail(403, errors);
             }
             if (attempt!.Status!= Common.Enums.QuizAttemptStatus.InProgress)
             {
