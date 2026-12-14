@@ -32,10 +32,15 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
                                    a.NavigationVersion,
                                    a.CurrentQuestionIndex,
                                    a.QuizTitleSnapShot,
-                                  
+                                   TotalQuestions = a.Questions.Count(),
 
-                                   Questtions = a.Questions
-                                   .OrderBy(q => q.OrderIndex)
+                                   AnsweredQuestionsCount = a.Questions.Count(q =>
+                                       q.Answer != null &&
+                                       !q.Answer.IsDeleted &&
+                                       q.Answer.SelectedOptionId != null),
+
+                                   CurrentQuestion = a.Questions
+    .Where(q => q.OrderIndex == a.CurrentQuestionIndex)
                                    .Select(q => new
                                    {
                                        q.OriginalQuestionId,
@@ -57,7 +62,7 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
                                     ? q.Answer.SelectedOptionId
                                     : null,
 
-                                   }).ToList()
+                                   }).FirstOrDefault()
                                    
                                    
 
@@ -100,26 +105,31 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
             if(now >=attempt.AttemptDeadline)
             {
                 var error = new Dictionary<string, string[]>
-                {
-                    { "Deadline", new string[] {"This Attempt is Expired and must Finalize"} } };
+    {
+        { "Deadline", new[] { "This attempt has expired and cannot be resumed." } }
+    };
 
                 return RequestResponse<ResumeAttemptDTO>.Fail(409, error);
 
             }
             // check saved position
+           
             var SavedPosition = attempt.CurrentQuestionIndex;
-            if(SavedPosition < 0 || SavedPosition >= attempt.Questtions.Count())
+
+            var CurrentQuestion = attempt.CurrentQuestion;
+               
+
+            if (CurrentQuestion == null)
             {
                 var error = new Dictionary<string, string[]>
-                {
-                    { "Position", new string[] {"The Saved Question Position is Invalid"} } };
+           {
+        { "Position", new[] { "The Saved Question Position is Invalid" } }
+           };
 
                 return RequestResponse<ResumeAttemptDTO>.Fail(409, error);
             }
-            // get the saved question
-            var CurrentQuestion = attempt.Questtions[SavedPosition];
             // get answered questions
-            var answeredQuestions = attempt.Questtions.Count(q => q.SavedSelectedOptionId.HasValue);
+            var answeredQuestions = attempt.AnsweredQuestionsCount;
 
 
 
@@ -134,9 +144,9 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
 
                 AnswerRevision = CurrentQuestion.AnswerRevision,
                 CurrentQuestionIndex = SavedPosition,
-                TotalQuestions = attempt.Questtions.Count,
+                TotalQuestions = attempt.TotalQuestions,
 
-                CanGoNext = SavedPosition < attempt.Questtions.Count - 1,
+                CanGoNext = SavedPosition < attempt.TotalQuestions - 1,
                 CanGoPrevious = SavedPosition > 0,
 
                 NavigationVersion = attempt.NavigationVersion,

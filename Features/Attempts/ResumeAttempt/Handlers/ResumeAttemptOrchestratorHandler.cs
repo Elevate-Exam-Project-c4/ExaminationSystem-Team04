@@ -1,4 +1,4 @@
-﻿using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Commands;
+﻿
 using exam_system.Features.Attempts.ResumeAttempt.DTOs;
 using exam_system.Features.Attempts.ResumeAttempt.Orchestrators;
 using exam_system.Features.Attempts.ResumeAttempt.Queries;
@@ -29,65 +29,45 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Handlers
             // already finalized get its data
             if(!statusDate.IsInProgress)
             {
-                return await GetFinalizedAttemptOutCome(request.attemptId, cancellationToken);
+                var errors = new Dictionary<string, string[]>
+        {
+            { "Status", new[] { "This attempt is no longer active." } }
+        };
+
+                return RequestResponse<ResumeAttemptResultDTO>.Fail(409, errors);
             }
             // finalize it 
             if(DateTime.UtcNow >=statusDate.AttemptDeadline)
             {
-                return await FinalizeAndGetOutCome(request.attemptId, cancellationToken);
+
+                var errors = new Dictionary<string, string[]>
+        {
+            { "Deadline", new[] { "This attempt has expired and cannot be resumed." } }
+        };
+
+                return RequestResponse<ResumeAttemptResultDTO>.Fail(409, errors);
             }
 
             // else do resume
             var resumeResponse = await mediator.Send(new ResumeAttemptQuery(request.attemptId, request.studentId));
-            if (resumeResponse.Success && resumeResponse.Data is not null)
-            {
-                return RequestResponse<ResumeAttemptResultDTO>.OK(
-                    new ResumeAttemptResultDTO
-                    {
-                        Outcome = Enum.ResumeAttemptOutCome.Active,
-                        ActiveAttempt = resumeResponse.Data
-                    },
-                    200);
-            }
-
-            return RequestResponse<ResumeAttemptResultDTO>.Fail(
-                resumeResponse.StatusCode,
-                resumeResponse.Errors);
-
-        }
-
-        private async Task<RequestResponse<ResumeAttemptResultDTO>> FinalizeAndGetOutCome(Guid attemptId , CancellationToken ct)
-        {
-            // finalize
-            var finalizResult = await mediator.Send(new FinalizeAttemptCommand(attemptId, AutomaticSubmissionAndRecovery.Enums.AttemptFinalizationSource.automatic));
-            if(!finalizResult.Success)
-            {
-               return  RequestResponse<ResumeAttemptResultDTO>.Fail(finalizResult.StatusCode , finalizResult.Errors);   
-            }
-
-            return await GetFinalizedAttemptOutCome(attemptId, ct);
-        }
-
-        private async Task<RequestResponse<ResumeAttemptResultDTO>> GetFinalizedAttemptOutCome(Guid attemptId,  CancellationToken ct)
-        {
-            var outcomeResponse = await mediator.Send(
-               new GetFinalizedAttemptOutcomeQuery(attemptId),
-               ct);
-
-            if (!outcomeResponse.Success)
+            if (!resumeResponse.Success || resumeResponse.Data is null)
             {
                 return RequestResponse<ResumeAttemptResultDTO>.Fail(
-                    outcomeResponse.StatusCode,
-                    outcomeResponse.Errors);
+                    resumeResponse.StatusCode,
+                    resumeResponse.Errors);
             }
 
             return RequestResponse<ResumeAttemptResultDTO>.OK(
                 new ResumeAttemptResultDTO
                 {
-                    Outcome = Enum.ResumeAttemptOutCome.Finalized,
-                    FinalizedAttempt = outcomeResponse.Data
+                    Outcome = Enum.ResumeAttemptOutCome.Active,
+                    ActiveAttempt = resumeResponse.Data
                 },
-               200);
+                200);
+
         }
+
+       
+        
     }
 }
