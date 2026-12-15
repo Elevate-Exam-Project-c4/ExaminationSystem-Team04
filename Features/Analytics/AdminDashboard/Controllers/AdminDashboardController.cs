@@ -22,7 +22,7 @@ public sealed class AdminDashboardController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetAdminDashboardSnapshotQuery(), cancellationToken);
+        var result = await _mediator.Send(new GetAdminDashboardSnapshotOrchestrator(), cancellationToken);
         if (!result.Success)
         {
             return StatusCode(result.StatusCode,

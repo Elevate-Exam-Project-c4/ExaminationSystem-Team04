@@ -3,5 +3,5 @@ using MediatR;
 
 namespace exam_system.Features.Analytics.AdminDashboard.Queries;
 
-public sealed record GetAdminDashboardSnapshotQuery()
+public sealed record GetAdminDashboardSnapshotOrchestrator()
     : IRequest<RequestResponse<DTOs.AdminDashboardSnapshotDto>>;

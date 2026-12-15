@@ -1,7 +1,8 @@
+using exam_system.Domain.Entities.Identity;
 using exam_system.Features.Analytics.AdminDashboard.Queries;
 using exam_system.Features.Shared;
-using exam_system.Persistence.Context;
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Analytics.AdminDashboard.Handlers;
@@ -9,11 +10,11 @@ namespace exam_system.Features.Analytics.AdminDashboard.Handlers;
 public sealed class GetActiveUsersTodayQueryHandler
     : IRequestHandler<GetActiveUsersTodayQuery, RequestResponse<int>>
 {
-    private readonly AppDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public GetActiveUsersTodayQueryHandler(AppDbContext context)
+    public GetActiveUsersTodayQueryHandler(UserManager<ApplicationUser> userManager)
     {
-        _context = context;
+        _userManager = userManager;
     }
 
     public async Task<RequestResponse<int>> Handle(
@@ -23,7 +24,7 @@ public sealed class GetActiveUsersTodayQueryHandler
         var utcToday = DateTime.UtcNow.Date;
         var utcTomorrow = utcToday.AddDays(1);
 
-        var total = await _context.Users
+        var total = await _userManager.Users
             .AsNoTracking()
             .Where(user => !user.IsDeleted &&
                 user.LastActivityAt >= utcToday &&

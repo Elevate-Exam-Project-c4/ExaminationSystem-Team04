@@ -6,21 +6,21 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace exam_system.Features.Analytics.AdminDashboard.Handlers;
 
-public sealed class GetAdminDashboardSnapshotQueryHandler
-    : IRequestHandler<GetAdminDashboardSnapshotQuery, RequestResponse<AdminDashboardSnapshotDto>>
+public sealed class GetAdminDashboardSnapshotOrchestratorHandler
+    : IRequestHandler<GetAdminDashboardSnapshotOrchestrator, RequestResponse<AdminDashboardSnapshotDto>>
 {
     private const string CacheKey = "admin-dashboard-snapshot";
     private readonly IMediator _mediator;
     private readonly IMemoryCache _cache;
 
-    public GetAdminDashboardSnapshotQueryHandler(IMediator mediator, IMemoryCache cache)
+    public GetAdminDashboardSnapshotOrchestratorHandler(IMediator mediator, IMemoryCache cache)
     {
         _mediator = mediator;
         _cache = cache;
     }
 
     public async Task<RequestResponse<AdminDashboardSnapshotDto>> Handle(
-        GetAdminDashboardSnapshotQuery request,
+        GetAdminDashboardSnapshotOrchestrator request,
         CancellationToken cancellationToken)
     {
         if (_cache.TryGetValue(CacheKey, out AdminDashboardSnapshotDto? cached) && cached is not null)
