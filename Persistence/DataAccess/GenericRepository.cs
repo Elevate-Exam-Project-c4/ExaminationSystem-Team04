@@ -58,5 +58,6 @@ public class GenericRepository<T, TId> : IGenericRepository<T, TId>
     public void Add(T entity) => _entities.Add(entity);
 
     public IQueryable<T> GetAll() => _entities.AsQueryable();
-    
+
+    public IQueryable<T> GetAllIgnoringQueryFilters() => _entities.IgnoreQueryFilters();
 }
