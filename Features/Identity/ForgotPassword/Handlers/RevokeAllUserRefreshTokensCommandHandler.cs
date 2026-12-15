@@ -1,4 +1,4 @@
-﻿using exam_system.Domain.Entities.Identity;
+﻿using RefreshTokenEntity = exam_system.Domain.Entities.Identity.RefreshToken;
 using exam_system.Features.Identity.ForgotPassword.Commands;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
@@ -9,10 +9,10 @@ namespace exam_system.Features.Identity.ForgotPassword.Handlers
 {
     public class RevokeAllUserRefreshTokensCommandHandler : IRequestHandler<RevokeAllUserRefreshTokensCommand, RequestResponse<bool>>
     {
-        private readonly IGenericRepository<RefreshToken, int> _refreshTokenRepository;
+        private readonly IGenericRepository<RefreshTokenEntity, int> _refreshTokenRepository;
 
         public RevokeAllUserRefreshTokensCommandHandler(
-            IGenericRepository<RefreshToken, int> refreshTokenRepository)
+            IGenericRepository<RefreshTokenEntity, int> refreshTokenRepository)
         {
             _refreshTokenRepository = refreshTokenRepository;
         }
