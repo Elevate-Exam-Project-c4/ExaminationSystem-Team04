@@ -21,6 +21,7 @@ namespace exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Handlers
             var expiredAttemptsIds = await genericRepository.GetAll()
                 .AsNoTracking().Where(x => x.Status == Common.Enums.QuizAttemptStatus.InProgress
                 && now >= x.AttemptDeadline && !x.IsDeleted
+                && (request.quizId == null || x.QuizId == request.quizId)
                 ).Select(x => x.Id).ToListAsync(cancellationToken);
 
             return RequestResponse<List<Guid>>.OK(expiredAttemptsIds, 200);

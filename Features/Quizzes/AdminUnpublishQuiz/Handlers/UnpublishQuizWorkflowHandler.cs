@@ -1,3 +1,6 @@
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Commands;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Enums;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Queries;
 using exam_system.Features.Quizzes.AdminUnpublishQuiz.Commands;
 using exam_system.Features.Quizzes.Shared.Queries;
 using exam_system.Features.Shared;
@@ -22,6 +25,18 @@ public sealed class UnpublishQuizWorkflowHandler : IRequestHandler<UnpublishQuiz
         CancellationToken cancellationToken) =>
         _unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
+            var expiredAttemptsResponse = await _sender.Send(new GetExpiredAttemptByIdQuery(request.QuizId), ct);
+            if (!expiredAttemptsResponse.Success || expiredAttemptsResponse.Data is null)
+                return RequestResponse.Fail(expiredAttemptsResponse.StatusCode, expiredAttemptsResponse.Errors);
+
+            foreach (var attemptId in expiredAttemptsResponse.Data)
+            {
+                var finalizationResponse = await _sender.Send(
+                    new FinalizeAttemptCommand(attemptId, AttemptFinalizationSource.automatic), ct);
+                if (!finalizationResponse.Success)
+                    return RequestResponse.Fail(finalizationResponse.StatusCode, finalizationResponse.Errors);
+            }
+
             var lifecycleResponse = await _sender.Send(
                 new GetQuizLifecycleStateQuery(request.DiplomaId, request.QuizId), ct);
             if (!lifecycleResponse.Success)

@@ -1,6 +1,5 @@
 using exam_system.Features.Quizzes.AdminCreateQuiz.Commands;
 using exam_system.Features.Quizzes.AdminDeleteQuiz.Commands;
-using exam_system.Features.Quizzes.AdminGetQuizDetail.DTOs;
 using exam_system.Features.Quizzes.AdminGetQuizDetail.Queries;
 using exam_system.Features.Quizzes.AdminPublishQuiz.Commands;
 using exam_system.Features.Quizzes.AdminUnpublishQuiz.Commands;
@@ -9,12 +8,15 @@ using exam_system.Features.Quizzes.Shared;
 using exam_system.Features.Shared;
 using FluentValidation;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using exam_system.Features.Quizzes.AdminSettings.ViewModels;
 
 namespace exam_system.Features.Quizzes.AdminSettings.Controllers;
 
 [ApiController]
 [Route("api/admin/diplomas/{diplomaId:guid}/quizzes")]
+[Authorize(Roles = "Admin")]
 public sealed class QuizSettingsController : ControllerBase
 {
     private readonly ISender _sender;
@@ -68,7 +70,24 @@ public sealed class QuizSettingsController : ControllerBase
         if (!result.Success || result.Data is null)
             return StatusCode(result.StatusCode, EndpointResponse.Fail(result.StatusCode, "Failed to load quiz settings.", result.Errors));
 
-        return Ok(EndpointResponse<QuizSettingsDto>.OK(result.Data, 200, "Quiz settings loaded successfully."));
+        var vm = new QuizSettingsViewModel
+        {
+            Id = result.Data.Id,
+            DiplomaId = result.Data.DiplomaId,
+            Title = result.Data.Title,
+            Instructions = result.Data.Instructions,
+            StartDate = result.Data.StartDate,
+            EndDate = result.Data.EndDate,
+            DurationMinutes = result.Data.DurationMinutes,
+            PassScore = result.Data.PassScore,
+            MaxAttempts = result.Data.MaxAttempts,
+            Status = result.Data.Status,
+            IsLocked = result.Data.IsLocked,
+            CreatedAt = result.Data.CreatedAt,
+            UpdatedAt = result.Data.UpdatedAt
+        };
+
+        return Ok(EndpointResponse<QuizSettingsViewModel>.OK(vm, 200, "Quiz settings loaded successfully."));
     }
 
     [HttpPut("{quizId:guid}")]
@@ -110,7 +129,7 @@ public sealed class QuizSettingsController : ControllerBase
 
     [HttpDelete("{quizId:guid}")]
     public Task<IActionResult> Delete(Guid diplomaId, Guid quizId, CancellationToken cancellationToken) =>
-        SendAction(new DeleteQuizCommand(diplomaId, quizId), "Quiz deleted successfully.", cancellationToken);
+        SendAction(new DeleteQuizOrchestrator(diplomaId, quizId), "Quiz deleted successfully.", cancellationToken);
 
     private async Task<IActionResult> SendAction(
         IRequest<RequestResponse> command,

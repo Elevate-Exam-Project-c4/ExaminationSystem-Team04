@@ -3,4 +3,4 @@ using MediatR;
 
 namespace exam_system.Features.Quizzes.AdminDeleteQuiz.Commands;
 
-public sealed record DeleteQuizCommand(Guid DiplomaId, Guid QuizId) : IRequest<RequestResponse>;
+public sealed record DeleteQuizOrchestrator(Guid DiplomaId, Guid QuizId) : IRequest<RequestResponse>;

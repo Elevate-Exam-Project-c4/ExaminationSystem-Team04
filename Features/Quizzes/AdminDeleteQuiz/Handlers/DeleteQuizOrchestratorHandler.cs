@@ -1,4 +1,7 @@
 using exam_system.Common.Enums;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Commands;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Enums;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Queries;
 using exam_system.Features.Quizzes.AdminDeleteQuiz.Commands;
 using exam_system.Features.Quizzes.Shared.Queries;
 using exam_system.Features.Shared;
@@ -7,20 +10,32 @@ using MediatR;
 
 namespace exam_system.Features.Quizzes.AdminDeleteQuiz.Handlers;
 
-public sealed class DeleteQuizHandler : IRequestHandler<DeleteQuizCommand, RequestResponse>
+public sealed class DeleteQuizOrchestratorHandler : IRequestHandler<DeleteQuizOrchestrator, RequestResponse>
 {
     private readonly ISender _sender;
     private readonly IUnitOfWork _unitOfWork;
 
-    public DeleteQuizHandler(ISender sender, IUnitOfWork unitOfWork)
+    public DeleteQuizOrchestratorHandler(ISender sender, IUnitOfWork unitOfWork)
     {
         _sender = sender;
         _unitOfWork = unitOfWork;
     }
 
-    public Task<RequestResponse> Handle(DeleteQuizCommand request, CancellationToken cancellationToken) =>
+    public Task<RequestResponse> Handle(DeleteQuizOrchestrator request, CancellationToken cancellationToken) =>
         _unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
+            var expiredAttemptsResponse = await _sender.Send(new GetExpiredAttemptByIdQuery(request.QuizId), ct);
+            if (!expiredAttemptsResponse.Success || expiredAttemptsResponse.Data is null)
+                return RequestResponse.Fail(expiredAttemptsResponse.StatusCode, expiredAttemptsResponse.Errors);
+
+            foreach (var attemptId in expiredAttemptsResponse.Data)
+            {
+                var finalizationResponse = await _sender.Send(
+                    new FinalizeAttemptCommand(attemptId, AttemptFinalizationSource.automatic), ct);
+                if (!finalizationResponse.Success)
+                    return RequestResponse.Fail(finalizationResponse.StatusCode, finalizationResponse.Errors);
+            }
+
             var lifecycleResponse = await _sender.Send(
                 new GetQuizLifecycleStateQuery(request.DiplomaId, request.QuizId), ct);
             if (!lifecycleResponse.Success)
