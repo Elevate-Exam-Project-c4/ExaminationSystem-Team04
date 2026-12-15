@@ -4,7 +4,9 @@ using exam_system.Features.Identity.Register.DTOs;
 using exam_system.Features.Identity.Register.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace exam_system.Features.Identity.Register.Controllers
 {
@@ -20,6 +22,8 @@ namespace exam_system.Features.Identity.Register.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
         public async Task<IActionResult> Register([FromBody] RegisterViewModel model, CancellationToken cancellationToken)
         {
             var command = new RegisterOrchestratorCommand(
