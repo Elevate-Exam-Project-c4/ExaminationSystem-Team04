@@ -117,6 +117,10 @@ namespace exam_system.Features.Identity.RefreshToken.Handlers
 
                 var accessToken = _jwtService.GenerateAccessToken(user);
 
+                // Update user activity after successful refresh validation and rotation
+                user.LastActivityAt = now;
+                user.UpdatedAt = now;
+
                 var saveResult = await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 if (saveResult <= 0)

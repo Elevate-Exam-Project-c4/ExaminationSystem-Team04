@@ -10,7 +10,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize(Roles = "Student")] // Restore when authentication is configured.
+     [Authorize(Roles = "Student")]
     public class StartAttemptController : ControllerBase
     {
         private readonly IMediator mediator;

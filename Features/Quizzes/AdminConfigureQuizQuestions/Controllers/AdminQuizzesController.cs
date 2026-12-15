@@ -2,12 +2,14 @@
 using exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Orchestrators;
 using exam_system.Features.Shared;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Quizzes.AdminConfigureQuizQuestions.Controllers;
 
 [Route("api/admin/quizzes")]
 [ApiController]
+[Authorize(Roles = "Admin")]
 public class AdminQuizzesController(IMediator _mediator) : ControllerBase
 {
 

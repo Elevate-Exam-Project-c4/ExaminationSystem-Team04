@@ -9,7 +9,7 @@ namespace exam_system.Features.Diplomas.EnrollDiploma.Controllers;
 
 [ApiController]
 [Route("api/diplomas")]
-// [Authorize(Roles = "Student")] // Restore when authentication is configured.
+ [Authorize(Roles = "Student")]
 public sealed class EnrollDiplomaController : ControllerBase
 {
     private readonly IMediator _mediator;
