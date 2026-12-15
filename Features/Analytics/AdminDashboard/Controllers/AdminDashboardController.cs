@@ -1,5 +1,5 @@
-using exam_system.Features.Analytics.AdminDashboard.DTOs;
 using exam_system.Features.Analytics.AdminDashboard.Queries;
+using exam_system.Features.Analytics.AdminDashboard.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -29,7 +29,17 @@ public sealed class AdminDashboardController : ControllerBase
                 EndpointResponse.Fail(result.StatusCode, "Failed to load admin dashboard.", result.Errors));
         }
 
-        return Ok(EndpointResponse<AdminDashboardSnapshotDto>.OK(
-            result.Data!, 200, "Admin dashboard loaded successfully."));
+        var vm = new AdminDashboardSnapshotViewModel
+        {
+            TotalRegisteredUsers = result.Data!.TotalRegisteredUsers,
+            ActiveUsersToday = result.Data.ActiveUsersToday,
+            TotalDiplomas = result.Data.TotalDiplomas,
+            TotalQuizzes = result.Data.TotalQuizzes,
+            TotalAttempts = result.Data.TotalAttempts,
+            OverallPassRate = result.Data.OverallPassRate
+        };
+
+        return Ok(EndpointResponse<AdminDashboardSnapshotViewModel>.OK(
+            vm, 200, "Admin dashboard loaded successfully."));
     }
 }
