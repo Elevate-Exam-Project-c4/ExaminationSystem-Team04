@@ -20,6 +20,8 @@ namespace exam_system.Domain.Entities.Attempts
         public int NavigationVersion { get; set; } = 0;
         public int CurrentQuestionIndex { get; set; } = 0;
         public DateTime? SubmittedAt {  get; set; }
+        public DateTime ReviewReleaseAt { get; set; }
+        public byte[] RowVersion { get; set; } = null!;
         public decimal AttemptScore { get; set; }
         public bool IsPassed { get; set; }
         public decimal PassScoreSnapShot { get; set; }

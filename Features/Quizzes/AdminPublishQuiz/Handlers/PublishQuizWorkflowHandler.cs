@@ -1,54 +1,65 @@
 using exam_system.Common.Enums;
-using exam_system.Domain.Entities.Quizzes;
 using exam_system.Features.Quizzes.AdminPublishQuiz.Commands;
+using exam_system.Features.Quizzes.AdminQuizPublishCheck.Queries;
+using exam_system.Features.Quizzes.Shared.Queries;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace exam_system.Features.Quizzes.AdminPublishQuiz.Handlers;
 
 public sealed class PublishQuizWorkflowHandler : IRequestHandler<PublishQuizWorkflowCommand, RequestResponse>
 {
     private readonly ISender _sender;
-    private readonly IGenericRepository<Quiz, Guid> _quizRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public PublishQuizWorkflowHandler(
-        ISender sender,
-        IGenericRepository<Quiz, Guid> quizRepository,
-        IUnitOfWork unitOfWork)
+    public PublishQuizWorkflowHandler(ISender sender, IUnitOfWork unitOfWork)
     {
         _sender = sender;
-        _quizRepository = quizRepository;
         _unitOfWork = unitOfWork;
     }
 
     public Task<RequestResponse> Handle(PublishQuizWorkflowCommand request, CancellationToken cancellationToken) =>
         _unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
-            var quizStatus = await _quizRepository.GetAll()
-                .IgnoreQueryFilters()
-                .Where(quiz => quiz.Id == request.QuizId && quiz.DiplomaId == request.DiplomaId &&
-                    !quiz.IsDeleted && !quiz.Diploma.IsDeleted)
-                .Select(quiz => (QuizStatus?)quiz.Status)
-                .FirstOrDefaultAsync(ct);
+            var lifecycleResponse = await _sender.Send(
+                new GetQuizLifecycleStateQuery(request.DiplomaId, request.QuizId), ct);
+            if (!lifecycleResponse.Success)
+                return RequestResponse.Fail(lifecycleResponse.StatusCode, lifecycleResponse.Errors);
 
-            if (quizStatus is null)
+            if (lifecycleResponse.Data is null)
             {
-                return RequestResponse.Fail(404, new Dictionary<string, string[]>
+                return RequestResponse.Fail(500, new Dictionary<string, string[]>
                 {
-                    ["Quiz"] = ["Quiz not found."]
+                    ["Quiz"] = ["Quiz lifecycle state could not be loaded."]
                 });
             }
 
-            if (quizStatus == QuizStatus.published)
+            if (lifecycleResponse.Data.Status == QuizStatus.published)
                 return await _sender.Send(new PublishQuizCommand(request.DiplomaId, request.QuizId), ct);
 
-            // TODO(EXAM-16): Replace this controlled rejection with the shared readiness query and its checklist result.
-            return RequestResponse.Fail(409, new Dictionary<string, string[]>
+            var readinessResponse = await _sender.Send(new GetQuizReadinessQuery(request.QuizId), ct);
+            if (!readinessResponse.Success)
+                return RequestResponse.Fail(readinessResponse.StatusCode, readinessResponse.Errors);
+
+            if (readinessResponse.Data is null)
             {
-                ["Quiz.Readiness"] = ["Publishing is unavailable until the EXAM-16 readiness checklist is integrated."]
-            });
+                return RequestResponse.Fail(500, new Dictionary<string, string[]>
+                {
+                    ["Quiz.Readiness"] = ["The readiness query returned no checklist results."]
+                });
+            }
+
+            if (!readinessResponse.Data.IsReady)
+            {
+                return RequestResponse.Fail(409, new Dictionary<string, string[]>
+                {
+                    ["Quiz.Readiness"] = readinessResponse.Data.Checks
+                        .Select(check => $"{check.Name}: {(check.Passed ? "Passed" : "Failed")} - {check.Message}")
+                        .ToArray()
+                });
+            }
+
+            return await _sender.Send(new PublishQuizCommand(request.DiplomaId, request.QuizId), ct);
         }, cancellationToken);
 }

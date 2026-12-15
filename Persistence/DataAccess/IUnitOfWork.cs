@@ -14,4 +14,5 @@ public interface IUnitOfWork
         Func<CancellationToken, Task<T>> operation,
         CancellationToken cancellationToken = default)
         where T : RequestResponse;
+    void DiscardTrackedChanges(object entity);
 }
