@@ -7,7 +7,7 @@ namespace exam_system.Domain.Entities.Diplomas
 {
     public class Diploma : BaseEntity<Guid> ,ISoftDeletable
     {
-        public string Title { get; set; }
+        public string Title { get; set; } = null!;
         public string ?Description { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }

@@ -11,8 +11,8 @@ namespace exam_system.Domain.Entities.Attempts
     {
         public Guid StudentId { get; set; }
         public Guid QuizId { get; set; }
-        public ApplicationUser Student { get; set; }
-        public Quiz Quiz { get; set; }
+        public ApplicationUser Student { get; set; } = null!;
+        public Quiz Quiz { get; set; } = null!;
 
         public QuizAttemptStatus Status { get; set; } = QuizAttemptStatus.InProgress;
         public DateTime AttemptStartDate { get; set; }
@@ -20,14 +20,12 @@ namespace exam_system.Domain.Entities.Attempts
         public int NavigationVersion { get; set; } = 0;
         public int CurrentQuestionIndex { get; set; } = 0;
         public DateTime? SubmittedAt {  get; set; }
+        public DateTime ReviewReleaseAt { get; set; }
+        public byte[] RowVersion { get; set; } = null!;
         public decimal AttemptScore { get; set; }
         public bool IsPassed { get; set; }
         public decimal PassScoreSnapShot { get; set; }
-        public string QuizTitleSnapShot { get; set; }
-        public DateTime ReviewReleaseAt { get; set; }
-
-        [Timestamp]
-        public byte[] RowVersion { get; set; } = null!;
+        public string QuizTitleSnapShot { get; set; } = null!;
 
 
       public  bool IsDeleted { get; set; }

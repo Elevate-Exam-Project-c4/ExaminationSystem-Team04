@@ -3,7 +3,7 @@
     public class QuestionDetailsDto
     {
         public Guid Id { get; set; }
-        public string Text { get; set; } 
+        public string Text { get; set; } = null!;
         public string? Explaination { get; set; }
         public int UsageCount { get; set; }
 

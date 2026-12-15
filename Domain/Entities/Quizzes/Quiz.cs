@@ -9,8 +9,8 @@ namespace exam_system.Domain.Entities.Quizzes
     public class Quiz : BaseEntity<Guid> ,ISoftDeletable
     {
         public Guid DiplomaId { get; set; }
-        public Diploma Diploma { get; set; }
-        public string Title { get; set; }
+        public Diploma Diploma { get; set; } = null!;
+        public string Title { get; set; } = null!;
         public string ?Instructions { get; set; }
         public DateTime StartDate {  get; set; }
         public DateTime EndDate { get; set; }
