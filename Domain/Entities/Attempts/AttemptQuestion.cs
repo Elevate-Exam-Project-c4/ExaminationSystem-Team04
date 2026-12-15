@@ -16,6 +16,6 @@ namespace exam_system.Domain.Entities.Attempts
        = new List<AttemptQuestionOptions>();
         public AttemptAnswer? Answer { get; set; }
 
-        public Questions.Question OriginalQuestion { get; set; }
+        public Question OriginalQuestion { get; set; }
     }
 }
