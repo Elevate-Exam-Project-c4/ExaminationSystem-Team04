@@ -4,14 +4,16 @@ using exam_system.Features.Attempts.SubmitAttempt.Queries;
 using exam_system.Features.Attempts.SubmitAttempt.ViewModels;
 using exam_system.Features.Shared;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace exam_system.Features.Attempts.SubmitAttempt.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize(Roles ="Student")]
+    
     public class SubmitAttemptController : ControllerBase
     {
         private readonly IMediator mediator;
@@ -22,10 +24,12 @@ namespace exam_system.Features.Attempts.SubmitAttempt.Controllers
         }
 
         // Note: Student ID is temporary until Identity is completed.
-
-        [HttpPost("{attemptId:guid}/{studentId:guid}")]
-        public async Task<IActionResult> SubmitAttempt(Guid attemptId, Guid studentId)
+        [Authorize(Roles = "Student")]
+        [HttpPost("{attemptId:guid}")]
+        public async Task<IActionResult> SubmitAttempt(Guid attemptId)
         {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId) || studentId == Guid.Empty)
+                return Unauthorized();
             var response = await mediator.Send(
                 new SubmitAttemptOrchestrator(attemptId, studentId));
 

@@ -10,7 +10,7 @@ namespace exam_system.Features.Diplomas;
 
 [ApiController]
 [Route("api/diplomas")]
-// [Authorize(Roles = "Student")] // Restore when authentication is configured.
+[Authorize(Roles = "Student")] 
 public sealed class BrowseDiplomasController : ControllerBase
 {
     private readonly IMediator _mediator;

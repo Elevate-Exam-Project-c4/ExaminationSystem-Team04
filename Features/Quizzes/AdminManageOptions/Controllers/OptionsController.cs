@@ -11,7 +11,7 @@ namespace exam_system.Features.Quizzes.AdminManageOptions.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class OptionsController : ControllerBase
     {
         private readonly IMediator mediator;

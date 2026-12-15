@@ -5,12 +5,13 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace exam_system.Features.Attempts.ResumeAttempt.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize(Roles ="Student")]
+    [Authorize(Roles ="Student")]
     public class ResumeAttemptController : ControllerBase
     {
         private readonly IMediator mediator;
@@ -20,10 +21,10 @@ namespace exam_system.Features.Attempts.ResumeAttempt.Controllers
             this.mediator = mediator;
         }
 
-        [HttpGet("{attemptId:guid}/{studentId:guid}")]
-        public async Task<IActionResult> ResumeAttempt(Guid attemptId, Guid studentId)
+        [HttpGet("{attemptId:guid}")]
+        public async Task<IActionResult> ResumeAttempt(Guid attemptId)
         {
-
+            var studentId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var response = await mediator.Send(
                  new ResumeAttemptOrchestrator(attemptId, studentId));
 

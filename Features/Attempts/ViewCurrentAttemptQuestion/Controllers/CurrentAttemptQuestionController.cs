@@ -2,8 +2,10 @@
 using exam_system.Features.Attempts.ViewCuurentAttemptQuestion.Queries;
 using exam_system.Features.Shared;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace exam_system.Features.Attempts.ViewCurrentAttemptQuestion.Controllers
 {
@@ -18,9 +20,12 @@ namespace exam_system.Features.Attempts.ViewCurrentAttemptQuestion.Controllers
             this.mediator = mediator;
         }
         //get api/currentAttemptQuestion/{attemptId}/{studentId}
-        [HttpGet("{attemptId:guid}/{studentId:guid}")]
-        public async Task<IActionResult> GetCurrentAttemptQuestion(Guid attemptId , Guid studentId)
+        [Authorize(Roles = "Student")]
+        [HttpGet("{attemptId:guid}")]
+        public async Task<IActionResult> GetCurrentAttemptQuestion(Guid attemptId)
         {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId) || studentId == Guid.Empty)
+                return Unauthorized();
             var response = await mediator.Send(new GetCurrentAttemptQuestionQuery(attemptId, studentId));
             if (!response.Success || response.Data == null)
             {
