@@ -37,6 +37,7 @@ builder.Configuration.AddJsonFile(
 );
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     var defaultInvalidModelStateResponseFactory = options.InvalidModelStateResponseFactory;
