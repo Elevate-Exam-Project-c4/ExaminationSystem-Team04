@@ -24,9 +24,7 @@ namespace exam_system.Features.Identity.Login.Controllers
         [HttpPost("login")]
         [AllowAnonymous]
         [EnableRateLimiting("auth")]
-        public async Task<IActionResult> Login(
-            [FromBody] LoginViewModel model,
-            CancellationToken cancellationToken)
+        public async Task<IActionResult> Login([FromBody] LoginViewModel model, CancellationToken cancellationToken)
         {
             var command = new LoginCommand
             {
@@ -38,7 +36,7 @@ namespace exam_system.Features.Identity.Login.Controllers
 
             if (!response.Success)
             {
-                var errorResponse = EndpointResponse<LoginResponseDto>.Fail(
+                var errorResponse = EndpointResponse<LoginResult>.Fail(
                     response.StatusCode,
                     "Login failed.",
                     response.Errors
@@ -46,12 +44,42 @@ namespace exam_system.Features.Identity.Login.Controllers
 
                 return StatusCode(response.StatusCode, errorResponse);
             }
+            var loginResult = response.Data!;
+
+            SetRefreshTokenCookie(loginResult);
+
+            var loginResponse = new LoginResponseDto
+            {
+                Token = loginResult.AccessToken,
+                Name = loginResult.Name,
+                Role = loginResult.Role
+            };
+
             var successResponse = EndpointResponse<LoginResponseDto>.OK(
-                response.Data!,
+                loginResponse,
                 response.StatusCode,
                 "Login successful."
             );
+
             return StatusCode(successResponse.StatusCode, successResponse);
+        }
+
+
+        private void SetRefreshTokenCookie(LoginResult loginResult)
+        {
+            var cookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
+                Expires = loginResult.RefreshTokenExpiresAt,
+                Path = "/api/auth"
+            };
+
+            Response.Cookies.Append(
+                "refreshToken",
+                loginResult.RefreshToken,
+                cookieOptions);
         }
     }
 }
