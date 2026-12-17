@@ -10,7 +10,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-     [Authorize(Roles = "Student")]
+     //[Authorize(Roles = "Student")]
     public class StartAttemptController : ControllerBase
     {
         private readonly IMediator mediator;
@@ -19,11 +19,11 @@ namespace exam_system.Features.Attempts.StartAttempt.Controllers
         {
             this.mediator = mediator;
         }
-        [HttpPost("{quizId:guid}")]
-        public async Task<IActionResult> StartQuiz(Guid quizId, CancellationToken cancellationToken)
+        [HttpPost("{quizId:guid}/{studentId:guid}")]
+        public async Task<IActionResult> StartQuiz(Guid quizId, Guid studentId,CancellationToken cancellationToken)
         {
-            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId) || studentId == Guid.Empty)
-                return Unauthorized();
+            //if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var studentId) || studentId == Guid.Empty)
+            //    return Unauthorized();
             var response = await mediator.Send(new StartQuizAttemptOrchestrator(quizId, studentId), cancellationToken);
             if(!response.Success )
             {
