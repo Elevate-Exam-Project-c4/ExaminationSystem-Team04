@@ -20,9 +20,9 @@ public class AttemptReviewController :ControllerBase
 
     [HttpGet("{attemptId:guid}")]
     public async Task<ActionResult<EndpointResponse<AttemptReviewViewModel>> >
-        GetAttemptReview(Guid attemptId)
+        GetAttemptReview(Guid attemptId,CancellationToken cancellationToken)
     {
-        var response = await mediator.Send(new GetAttemptReviewQuery(attemptId));
+        var response = await mediator.Send(new GetAttemptReviewQuery(attemptId,cancellationToken));
        
         if (!response.Success || response.Data is null)
         {

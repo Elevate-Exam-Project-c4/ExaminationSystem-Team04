@@ -4,5 +4,5 @@ using MediatR;
 
 namespace exam_system.Features.Attempts.ReviewAttempt.Queries;
 
-public record GetAttemptReviewQuery(Guid AttemptId) 
+public record GetAttemptReviewQuery(Guid AttemptId, CancellationToken CancellationToken) 
     : IRequest<RequestResponse<AttemptReviewDTO>>;
