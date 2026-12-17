@@ -42,65 +42,72 @@ public class GetAttemptReviewQueryHandler
                     });
         }
 
-        var BaseQuery = await repository.GetAll().AsNoTracking()
-            .Where(x => x.Id == request.AttemptId &&
-            !x.IsDeleted && x.Status == QuizAttemptStatus.InProgress &&
-            x.StudentId == user.Id).
-            Select(x => new
-            {
-                
-
-                Questions =
-                x.Questions.
-                OrderBy(a => a.OrderIndex).
-                Select(p => new ReviewQuestionDTO
-                {
-                    Position = p.OrderIndex,
-                    IsAnswered = (p.Answer != null &&
-                                 p.Answer.SelectedOptionId != null &&
-                                 !p.Answer.IsDeleted)
-                }).ToList(),
-
-
-
-
-            }).FirstOrDefaultAsync(cancellationToken);
-
-
-
-        if(BaseQuery == null)
+        var attempt = await repository.GetAll().AsNoTracking()
+        .Where(x => x.Id == request.AttemptId && !x.IsDeleted)
+        .Select(x => new
         {
+            x.StudentId,
+            x.Status,
+            x.AttemptDeadline,
+            Questions = x.Questions
+                .OrderBy(q => q.OrderIndex)
+                .Select(q => new ReviewQuestionDTO
+                {
+                    Position = q.OrderIndex,
+                    IsAnswered = q.Answer != null
+                              && q.Answer.SelectedOptionId != null
+                              && !q.Answer.IsDeleted
+                })
+                .ToList()
+        })
+        .FirstOrDefaultAsync(cancellationToken);
 
-              return RequestResponse<AttemptReviewDTO>.Fail(
-                    404,
-                    new Dictionary<string, string[]>
-                    {
-                        ["Attempt"] =["Attempt not found."]
-                     
-                    });
+        
+        if (attempt is null)
+        {
+            return RequestResponse<AttemptReviewDTO>.Fail(
+                404,
+                new Dictionary<string, string[]>
+                {
+                    ["Attempt"] = ["Attempt not found."]
+                });
         }
 
+        
+        if (attempt.StudentId != user.Id)
+        {
+            return RequestResponse<AttemptReviewDTO>.Fail(
+                403,
+                new Dictionary<string, string[]>
+                {
+                    ["Attempt"] = ["You do not own this attempt."]
+                });
+        }
 
-        int totalQueations = BaseQuery.Questions.Count();
-       
-        int Answered = BaseQuery.Questions.Count(p => p.IsAnswered);
+        
+        if (attempt.Status != QuizAttemptStatus.InProgress
+            || attempt.AttemptDeadline <= DateTime.UtcNow)
+        {
+            return RequestResponse<AttemptReviewDTO>.Fail(
+                409,
+                new Dictionary<string, string[]>
+                {
+                    ["Attempt"] = ["The attempt is no longer active."]
+                });
+        }
 
-        var UNAnswered = totalQueations - Answered;
-
-
+        var total = attempt.Questions.Count;
+        var answered = attempt.Questions.Count(q => q.IsAnswered);
 
         var dto = new AttemptReviewDTO
         {
-            TotalQuestions = totalQueations,
-            AnsweredCount = Answered,
-            UnAsweredCount = UNAnswered,
-            ReviewQuestion = BaseQuery.Questions.Where(x=>!x.IsAnswered).ToList(),
-
-
+            TotalQuestions = total,
+            AnsweredCount = answered,
+            UnAsweredCount = total - answered,
+            ReviewQuestion = attempt.Questions   
         };
 
-
-      return  RequestResponse<AttemptReviewDTO>.OK(dto, 200);
+        return RequestResponse<AttemptReviewDTO>.OK(dto, 200);
 
 
 
