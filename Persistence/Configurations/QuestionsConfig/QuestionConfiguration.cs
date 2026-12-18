@@ -36,6 +36,12 @@ namespace exam_system.Persistence.Configurations.QuestionsConfig
                 .HasForeignKey(x => x.OriginalQuestionId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Question - QuizQuestion (One-to-Many)
+            builder.HasMany(x => x.QuizQuestions)
+                .WithOne(x => x.Question)
+                .HasForeignKey(x => x.QuestionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasIndex(x => x.IsDeleted);
         }
     }

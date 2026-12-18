@@ -19,9 +19,9 @@ namespace exam_system.Features.Identity.ResendVerificationOtp.Controllers
             _mediator = mediator;
         }
 
-        [HttpPost("resend-verification-otp")]
+        [HttpPost("resend-otp")]
         [AllowAnonymous]
-        [EnableRateLimiting("verify-email")]
+        [EnableRateLimiting("auth")]
         public async Task<IActionResult> ResendVerificationOtp([FromBody] ResendOtpViewModel model,CancellationToken cancellationToken)
         {
             var command = new ResendOtpCommand(
@@ -52,7 +52,7 @@ namespace exam_system.Features.Identity.ResendVerificationOtp.Controllers
             var successResponse = EndpointResponse<bool>.OK(
                 response.Data,
                 response.StatusCode,
-                "Verification OTP sent successfully."
+                "If an eligible account exists, a verification code will be sent to the supplied email address."
             );
 
             return StatusCode(successResponse.StatusCode, successResponse);

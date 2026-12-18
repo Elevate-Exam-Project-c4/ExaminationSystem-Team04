@@ -6,6 +6,8 @@ public enum ErrorCode
     ValidationError = 1000,
     DiplomaNotFound = 2001,
     DiplomaHasActiveEnrollments = 2002,
+    AlreadyEnrolled = 2003,
+
 
    // Attempts
    AttemptNotFound = 3001,

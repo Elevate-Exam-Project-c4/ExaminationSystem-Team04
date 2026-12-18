@@ -10,7 +10,7 @@ namespace exam_system.Features.Diplomas;
 
 [ApiController]
 [Route("api/diplomas")]
-//[Authorize]
+[Authorize(Roles = "Student")] 
 public sealed class BrowseDiplomasController : ControllerBase
 {
     private readonly IMediator _mediator;

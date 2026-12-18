@@ -47,6 +47,9 @@ namespace exam_system.Persistence.Configurations.IdentityConfig
                    .WithMany()
                    .HasForeignKey(r => r.UserId)
                    .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(r => r.TokenHash)
+                   .IsUnique();
         }
     }
 }

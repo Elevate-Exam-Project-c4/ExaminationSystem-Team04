@@ -7,8 +7,8 @@ namespace exam_system.Domain.Entities.Quizzes
     public class QuizQuestion : BaseEntity<Guid> , ISoftDeletable
     {
         public int OrderIndex { get; set; }
-        public Question Question {  get; set; }
-        public Quiz Quiz { get; set; }
+        public Question Question { get; set; } = null!;
+        public Quiz Quiz { get; set; } = null!;
         public Guid QuestionId {get;set;}
         public Guid QuizId { get;set;}
 

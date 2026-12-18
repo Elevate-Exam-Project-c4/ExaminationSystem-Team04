@@ -1,11 +1,13 @@
 ﻿using exam_system.Features.Quizzes.AdminQuizPublishCheck.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Quizzes.AdminQuizPublishCheck.Controllers;
 
 [Route("api/quizzes")]
 [ApiController]
+[Authorize(Roles = "Admin")]
 public class QuizReadinessController : ControllerBase
 {
     private readonly IMediator _mediator;

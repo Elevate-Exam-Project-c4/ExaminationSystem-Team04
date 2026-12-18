@@ -12,7 +12,7 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize(Roles ="Admin")]
+    [Authorize(Roles ="Admin")]
     public class QuestionOptionsController : ControllerBase
     {
         private readonly IMediator mediator;
@@ -54,16 +54,27 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Controllers
         [HttpPut("{questionId:guid}")]
         public async Task <IActionResult> ReplaceQuestiobOptions(Guid questionId  , [FromBody]ToReplaceQuestionOptionsViewModel Options)
         {
-            if(Options.Options?.Any(x => x== null) == true)
+            if (Options.Options is null)
             {
                 return BadRequest(EndpointResponse.Fail(400,
-                "Each option entry must be provided.",
-                new Dictionary<string, string[]>
-                {
-                    ["Options"] = new[] { "Null option entries are invalid." }
-                }));
+                    "An options list is required.",
+                    new Dictionary<string, string[]>
+                    {
+                        ["Options"] = ["An options list is required."]
+                    }));
             }
-            var optionsDTo = Options.Options?.Select(x => new QuestionOptionConfigurationDTO()
+
+            if (Options.Options.Any(x => x is null))
+            {
+                return BadRequest(EndpointResponse.Fail(400,
+                    "Each option entry must be provided.",
+                    new Dictionary<string, string[]>
+                    {
+                        ["Options"] = ["Null option entries are invalid."]
+                    }));
+            }
+
+            var optionsDTo = Options.Options.Select(x => new QuestionOptionConfigurationDTO()
             {
                 IsCorrect = x.IsCorrect ,
                OptionId = x.OptionId ,
