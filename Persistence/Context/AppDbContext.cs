@@ -49,7 +49,6 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         builder.ApplyConfigurationsFromAssembly(
             typeof(AppDbContext).Assembly
         );
-
     }
 
 }
