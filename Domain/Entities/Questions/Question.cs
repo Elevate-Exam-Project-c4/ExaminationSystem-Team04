@@ -7,7 +7,7 @@ namespace exam_system.Domain.Entities.Questions
 {
     public class Question : BaseEntity<Guid> , ISoftDeletable
     {
-        public string Text { get; set; }
+        public string Text { get; set; } = null!;
         public string ? Explaination {  get; set; }
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }

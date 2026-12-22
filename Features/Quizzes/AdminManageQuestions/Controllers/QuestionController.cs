@@ -2,12 +2,14 @@
 using exam_system.Features.Quizzes.AdminManageQuestions.Common;
 using exam_system.Features.Quizzes.AdminManageQuestions.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace exam_system.Features.Quizzes.AdminManageQuestions.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class QuestionController : ControllerBase
     {
         private readonly IMediator _mediator;

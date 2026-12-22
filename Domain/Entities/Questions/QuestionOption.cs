@@ -9,8 +9,8 @@ namespace exam_system.Domain.Entities.Questions
        public bool IsDeleted { get; set; }
        public DateTime? DeletedAt { get; set; }
        public int OrderIndex { get; set; }
-       public Question Question { get; set; }
-       public Option Option { get; set; }
+       public Question Question { get; set; } = null!;
+       public Option Option { get; set; } = null!;
        public Guid QuestionId { get; set; }
        public Guid OptionId { get; set; }
 

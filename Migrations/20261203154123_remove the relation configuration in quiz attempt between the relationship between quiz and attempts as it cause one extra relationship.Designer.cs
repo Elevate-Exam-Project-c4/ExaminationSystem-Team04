@@ -13,7 +13,7 @@ namespace exam_system.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261203154123_remove the relation configuration in quiz attempt between the relationship between quiz and attempts as it cause one extra relationship")]
-    partial class removetherelationconfigurationinquizattemptbetweentherelationshipbetweenquizandattemptsasitcauseoneextrarelationship
+    partial class RemoveQuizAttemptShadowRelationship
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

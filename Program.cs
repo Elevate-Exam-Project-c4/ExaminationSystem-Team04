@@ -1,27 +1,32 @@
+using exam_system.Common.Behaviors;
+using exam_system.Common.Exceptions;
 using exam_system.Common.ImplementationServices;
 using exam_system.Common.ImplementsHelperMethods;
+using exam_system.Common.Interfaces;
+using exam_system.Common.Interfaces.JWTService;
 using exam_system.Common.Interfaces.SendOTPInterfaces;
 using exam_system.Common.Settings;
 using exam_system.Domain.Entities.Identity;
-using Microsoft.AspNetCore.Identity;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Interfaces;
+using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Services;
+using exam_system.Features.Diplomas;
 using exam_system.Features.Quizzes.AdminManageQuestions.Orchestrators;
-using exam_system.Common.Behaviors;
-using exam_system.Common.Exceptions;
+using exam_system.Features.Shared;
 using exam_system.Persistence;
 using exam_system.Persistence.Context;
 using FluentValidation;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
-using System.Reflection;
-using exam_system.Features.Diplomas;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Mvc;
-using exam_system.Features.Shared;
 using Hangfire;
+using MediatR;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Reflection;
+using System.Text;
 using System.Threading.RateLimiting;
-using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Interfaces;
-using exam_system.Features.Attempts.AutomaticSubmissionAndRecovery.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +37,7 @@ builder.Configuration.AddJsonFile(
 );
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     var defaultInvalidModelStateResponseFactory = options.InvalidModelStateResponseFactory;
@@ -54,8 +60,35 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 // Enable these registrations when the real authentication scheme is ready.
-builder.Services.AddAuthentication("Unconfigured")
-    .AddScheme<AuthenticationSchemeOptions, UnconfiguredAuthenticationHandler>("Unconfigured", _ => { });
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtSettings = builder.Configuration
+            .GetSection("JwtSettings")
+            .Get<JwtSettings>()!;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSettings.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtSettings.Audience,
+
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSettings.SecretKey)
+            ),
+
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role,
+            NameClaimType = System.Security.Claims.ClaimTypes.NameIdentifier,
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -75,6 +108,19 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
 
+builder.Services
+    .AddOptions<JwtSettings>()
+    .Bind(builder.Configuration.GetSection("JwtSettings"))
+    .Validate(
+        settings =>
+            !string.IsNullOrWhiteSpace(settings.SecretKey) &&
+            System.Text.Encoding.UTF8.GetByteCount(settings.SecretKey) >= 32 &&
+            !string.IsNullOrWhiteSpace(settings.Issuer) &&
+            !string.IsNullOrWhiteSpace(settings.Audience) &&
+            settings.ExpirationMinutes > 0,
+        "JWT settings are missing or invalid."
+    )
+    .ValidateOnStart();
 
 builder.Services.AddHangfire(config =>
 {
@@ -94,6 +140,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
                     options.Password.RequireNonAlphanumeric = false;
                     options.Password.RequiredUniqueChars = 1;
                     options.User.RequireUniqueEmail = true;
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 })
                 .AddRoles<IdentityRole<Guid>>()
                 .AddEntityFrameworkStores<AppDbContext>()
@@ -120,7 +169,9 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.Configure<OtpSettings>(
     builder.Configuration.GetSection("OtpSettings")
 );
+builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IOtpService, OtpService>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddDataProtection();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -129,7 +180,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    options.AddPolicy("verify-email", httpContext =>
+    options.AddPolicy("auth", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions

@@ -4,9 +4,9 @@
     {
         public Guid QuizId { get; set; }
 
-        public string QuizTitle { get; set; }
+        public string QuizTitle { get; set; } = null!;
 
-        public string QuizStatus { get; set; }
+        public string QuizStatus { get; set; } = null!;
 
         public int OrderIndex { get; set; }
     }

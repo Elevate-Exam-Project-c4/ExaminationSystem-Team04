@@ -17,7 +17,7 @@ namespace exam_system.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -185,9 +185,6 @@ namespace exam_system.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<Guid?>("QuizAttemptId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid?>("SelectedOptionId")
                         .HasColumnType("uniqueidentifier");
 
@@ -200,8 +197,6 @@ namespace exam_system.Migrations
 
                     b.HasIndex("AttemptQuestionId")
                         .IsUnique();
-
-                    b.HasIndex("QuizAttemptId");
 
                     b.HasIndex("SelectedOptionId");
 
@@ -764,6 +759,9 @@ namespace exam_system.Migrations
 
                     b.HasIndex("ApplicationUserId");
 
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens", (string)null);
@@ -979,19 +977,7 @@ namespace exam_system.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.HasIndex("QuestionId", "IsDeleted");
-
-                    b.HasIndex("QuizId", "OrderIndex")
-                        .IsUnique()
-                        .HasFilter("[IsDeleted] = 0");
-
-                    b.HasIndex("QuizId", "QuestionId")
-                        .IsUnique();
-
-                    b.ToTable("QuizQuestion", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_QuizQuestion_OrderIndex", "[OrderIndex] >= 0");
-                        });
+                    b.ToTable("QuizQuestion");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1048,7 +1034,7 @@ namespace exam_system.Migrations
             modelBuilder.Entity("exam_system.Domain.Entities.Attempts.AttemptAnswer", b =>
                 {
                     b.HasOne("exam_system.Domain.Entities.Attempts.QuizAttempt", "Attempt")
-                        .WithMany()
+                        .WithMany("Answers")
                         .HasForeignKey("AttemptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1058,10 +1044,6 @@ namespace exam_system.Migrations
                         .HasForeignKey("exam_system.Domain.Entities.Attempts.AttemptAnswer", "AttemptQuestionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("exam_system.Domain.Entities.Attempts.QuizAttempt", null)
-                        .WithMany("Answers")
-                        .HasForeignKey("QuizAttemptId");
 
                     b.HasOne("exam_system.Domain.Entities.Attempts.AttemptQuestionOptions", "SelectedOption")
                         .WithMany("Answers")

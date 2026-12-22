@@ -10,7 +10,6 @@ namespace exam_system.Features.Quizzes.AdminConfigureQuestionOptions.Handlers
     public class ValidateSelectedOptionsQueryHandler : IRequestHandler<ValidateSelectedOptionsQuery, RequestResponse<bool>>
     {
         private readonly IGenericRepository<Option, Guid> genericRepository;
-        private readonly IUnitOfWork unitOfWork;
 
         public ValidateSelectedOptionsQueryHandler(IGenericRepository<Option,Guid> genericRepository )
         {

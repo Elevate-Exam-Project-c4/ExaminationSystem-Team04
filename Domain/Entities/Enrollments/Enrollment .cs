@@ -9,8 +9,8 @@ namespace exam_system.Domain.Entities.Enrollments
     {
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
-        public ApplicationUser Student { get; set; }
-        public Diploma Diploma { get; set; }
+        public ApplicationUser Student { get; set; } = null!;
+        public Diploma Diploma { get; set; } = null!;
         public Guid StudentId {  get; set; }
         public Guid DiplomaId { get; set; }
         public DateTime  EnrolledAt { get; set; }

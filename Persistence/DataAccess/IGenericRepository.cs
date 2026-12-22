@@ -8,6 +8,7 @@ public interface IGenericRepository<T, TId>
     Task<T?> GetByIdAsync(TId id);
     Task<List<T>> GetAllAsync();
     IQueryable<T> GetAll();
+    IQueryable<T> GetAllIgnoringQueryFilters();
     Task AddAsync(T entity);
     Task AddAsync(T entity, CancellationToken cancellationToken);
     void Update(T entity);

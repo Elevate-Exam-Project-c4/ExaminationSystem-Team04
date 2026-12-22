@@ -1,5 +1,6 @@
 ﻿using exam_system.Domain.Entities.Enrollments;
 using exam_system.Features.Attempts.StartAttempt.Queries;
+using EnrollmentEntity = exam_system.Domain.Entities.Enrollments.Enrollment;
 using exam_system.Features.Shared;
 using exam_system.Persistence.DataAccess;
 using MediatR;
@@ -9,9 +10,9 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
 {
     public class CheckStudentEnrollementQueryHandler : IRequestHandler<CheckStudentEnrollementQuery, RequestResponse<bool>>
     {
-        private readonly IGenericRepository<Enrollment, int> genericRepository;
+        private readonly IGenericRepository<EnrollmentEntity, int> genericRepository;
 
-        public CheckStudentEnrollementQueryHandler(IGenericRepository<Enrollment ,int> genericRepository)
+        public CheckStudentEnrollementQueryHandler(IGenericRepository<EnrollmentEntity, int> genericRepository)
         {
             this.genericRepository = genericRepository;
         }
@@ -20,7 +21,7 @@ namespace exam_system.Features.Attempts.StartAttempt.Handlers
             // check that student enrolled in that dipolma to start quiz.
             var enrolled = await genericRepository.GetAll().AnyAsync(x => request.diplomaId == x.DiplomaId &&
             request.studentId == x.StudentId && !x.IsDeleted
-            );
+            , cancellationToken);
             if(!enrolled)
             {
                 return RequestResponse<bool>.Fail(
